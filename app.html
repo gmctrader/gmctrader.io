@@ -2837,7 +2837,7 @@ setTimeout(function(){
       </svg>
       <div class="sneak-peek-axis"><span>SESSION 01</span><span>SESSION 06</span><span>SESSION 12</span></div>
     </div>
-    <div class="sneak-peek-footer"><span>Sample figures are illustrative, not a promise of results.</span><button type="button" class="btn btn-primary" onclick="closeSneakPeek()">Back to sign in</button></div>
+    <div class="sneak-peek-footer"><span>Fictional sample data · read-only · no account needed</span><button type="button" class="btn btn-primary" onclick="closeSneakPeek()">Close preview</button></div>
   </section>
 </div>
 
@@ -5784,6 +5784,7 @@ function openSneakPeek(){
 }
 function closeSneakPeek(){document.getElementById('sneakPeekOverlay')?.classList.remove('show');}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSneakPeek();});
+if(new URLSearchParams(location.search).get('preview')==='1')window.setTimeout(openSneakPeek,180);
 async function handleAuthSubmit(){
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
@@ -17687,6 +17688,6 @@ html:not([data-theme="light"]) .card{background-color:transparent!important}
 <script src="gd-order-scans.js" defer></script>
 <script src="gd-fullscreen.js" defer></script>
 <script src="gd-liquid-nav.js" defer></script>
-<link rel="stylesheet" href="gd-cosmic-refinement.css">
+<link rel="stylesheet" href="gd-cosmic-refinement.css?v=20261221.1">
 </body>
 </html>
