@@ -2823,8 +2823,10 @@ setTimeout(function(){
     <div class="sneak-peek-metrics" aria-label="Example trading metrics">
       <article><span>NET P/L</span><strong class="positive">+$1,284</strong><small>24 trades · sample period</small></article>
       <article><span>WIN RATE</span><strong>68%</strong><small>16 wins · 8 losses</small></article>
+      <article><span>EXPECTANCY</span><strong>+$53.50</strong><small>per recorded trade</small></article>
+      <article><span>PAYOFF RATIO</span><strong>1.82×</strong><small>average win to loss</small></article>
       <article><span>PROFIT FACTOR</span><strong>2.14</strong><small>gross win ÷ gross loss</small></article>
-      <article><span>AVG WIN / LOSS</span><strong>1.82×</strong><small>$161 avg win · $88 avg loss</small></article>
+      <article><span>MAX DRAWDOWN</span><strong class="negative">−4.8%</strong><small>sample equity dip</small></article>
     </div>
     <div class="sneak-peek-chart-card">
       <div class="sneak-peek-chart-head"><div><h3>Equity curve</h3><span>EXAMPLE · LAST 12 SESSIONS</span></div><b>+$1,284</b></div>
@@ -2836,6 +2838,19 @@ setTimeout(function(){
         <circle cx="892" cy="23" r="4" class="peek-endpoint"/>
       </svg>
       <div class="sneak-peek-axis"><span>SESSION 01</span><span>SESSION 06</span><span>SESSION 12</span></div>
+    </div>
+    <div class="sneak-peek-explorer">
+      <div class="sneak-peek-explorer-head"><div><span>EXPLORE THE DESK</span><strong id="sneakPeekViewTitle">Dashboard</strong></div><small>FICTIONAL SAMPLE · READ ONLY</small></div>
+      <div class="sneak-peek-view-tabs" role="group" aria-label="Sample workspace sections">
+        <button type="button" aria-pressed="true" onclick="setSneakPeekView(this,'Dashboard','P&amp;L, win rate, expectancy, payoff and drawdown sit beside the calendar, trade patterns and a quick route into the next session.')">Dashboard</button>
+        <button type="button" aria-pressed="false" onclick="setSneakPeekView(this,'Session prep','Six mindset check-ins, market session, readiness checklist, intention and a short daily plan help frame the session before the first order.')">Session prep</button>
+        <button type="button" aria-pressed="false" onclick="setSneakPeekView(this,'My Trades','Review a sample ledger with entry, exit, setup, outcome, execution notes and the chart context that shaped each decision.')">My Trades</button>
+        <button type="button" aria-pressed="false" onclick="setSneakPeekView(this,'Log Trade','A compact entry form keeps the essentials clear, with optional fields for execution, emotions, market context, notes and a chart image.')">Log Trade</button>
+        <button type="button" aria-pressed="false" onclick="setSneakPeekView(this,'Notes','Sample notebooks and a focused study timer keep learning notes near the trading record.')">Notes</button>
+        <button type="button" aria-pressed="false" onclick="setSneakPeekView(this,'Charts','Open a TradingView chart with symbol and timeframe controls, indicators and background preferences.')">Charts</button>
+        <button type="button" aria-pressed="false" onclick="setSneakPeekView(this,'Global Intelligence','Headlines, event risk and a layered market map bring macro context into one glance.')">Global Intelligence</button>
+      </div>
+      <p id="sneakPeekViewCopy" aria-live="polite">P&amp;L, win rate, expectancy, payoff and drawdown sit beside the calendar, trade patterns and a quick route into the next session.</p>
     </div>
     <div class="sneak-peek-footer"><span>Fictional sample data · read-only · no account needed</span><button type="button" class="btn btn-primary" onclick="closeSneakPeek()">Close preview</button></div>
   </section>
@@ -5783,6 +5798,11 @@ function openSneakPeek(){
   document.getElementById('sneakPeekClose')?.focus();
 }
 function closeSneakPeek(){document.getElementById('sneakPeekOverlay')?.classList.remove('show');}
+function setSneakPeekView(button,title,copy){
+  document.querySelectorAll('.sneak-peek-view-tabs button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  document.getElementById('sneakPeekViewTitle').textContent=title;
+  document.getElementById('sneakPeekViewCopy').textContent=copy.replaceAll('&amp;','&');
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSneakPeek();});
 if(new URLSearchParams(location.search).get('preview')==='1')window.setTimeout(openSneakPeek,180);
 async function handleAuthSubmit(){
@@ -17688,6 +17708,7 @@ html:not([data-theme="light"]) .card{background-color:transparent!important}
 <script src="gd-order-scans.js" defer></script>
 <script src="gd-fullscreen.js" defer></script>
 <script src="gd-liquid-nav.js" defer></script>
-<link rel="stylesheet" href="gd-cosmic-refinement.css?v=20261221.1">
+<link rel="stylesheet" href="gd-cosmic-refinement.css?v=20261221.2">
+<script src="gd-cursor.js?v=20261221.2" defer></script>
 </body>
 </html>
