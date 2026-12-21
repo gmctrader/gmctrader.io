@@ -14,7 +14,7 @@
  *    never linger and serve stale code.
  */
 
-const CACHE_VERSION = 'gd-shell-v55';
+const CACHE_VERSION = 'gd-shell-v56';
 const APP_SHELL = [
   './index.html',
   './app.html',
@@ -33,6 +33,7 @@ const APP_SHELL = [
   './gd-liquid-nav.js',
   './gd-cosmic-refinement.css',
   './gd-cursor.js',
+  './orbit-planet.svg',
   './home',
   './workspace?signin=1',
   './companion?full=1',

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" fill="none">
+  <defs>
+    <radialGradient id="space" cx="0" cy="0" r="1" gradientTransform="matrix(0 370 -440 0 455 365)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101021"/><stop offset="1" stop-color="#03040a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="world" cx="0" cy="0" r="1" gradientTransform="matrix(282 376 -379 284 332 230)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9e89ff"/><stop offset=".18" stop-color="#6851c1"/><stop offset=".43" stop-color="#282044"/><stop offset=".72" stop-color="#10101b"/><stop offset="1" stop-color="#05060b"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="92" x2="827" y1="426" y2="356" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#393064" stop-opacity="0"/><stop offset=".24" stop-color="#8d78ef" stop-opacity=".65"/><stop offset=".45" stop-color="#c7baff"/><stop offset=".58" stop-color="#7866ce"/><stop offset=".77" stop-color="#d7d1ff" stop-opacity=".85"/><stop offset="1" stop-color="#514783" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ringDark" x1="115" x2="820" y1="437" y2="338" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4a3b92" stop-opacity="0"/><stop offset=".31" stop-color="#242039" stop-opacity=".8"/><stop offset=".5" stop-color="#b1a1ff" stop-opacity=".4"/><stop offset=".69" stop-color="#191725" stop-opacity=".9"/><stop offset="1" stop-color="#5b4aa7" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur" width="1.5" height="1.6" x="-.25" y="-.3" color-interpolation-filters="sRGB" filterUnits="objectBoundingBox">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="glow" width="1.4" height="1.4" x="-.2" y="-.2" color-interpolation-filters="sRGB" filterUnits="objectBoundingBox">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <clipPath id="worldClip"><circle cx="456" cy="378" r="213"/></clipPath>
+  </defs>
+  <ellipse cx="455" cy="382" fill="url(#space)" rx="431" ry="354"/>
+  <g fill="#fff">
+    <circle cx="112" cy="121" r="1.6" opacity=".88"/><circle cx="206" cy="67" r="1" opacity=".55"/><circle cx="321" cy="98" r="1.4" opacity=".65"/>
+    <circle cx="756" cy="112" r="1.4" opacity=".8"/><circle cx="828" cy="207" r="1" opacity=".5"/><circle cx="704" cy="71" r="1.8" opacity=".73"/>
+    <circle cx="69" cy="279" r="1.2" opacity=".66"/><circle cx="123" cy="518" r="1.6" opacity=".75"/><circle cx="244" cy="665" r="1.1" opacity=".65"/>
+    <circle cx="696" cy="645" r="1.4" opacity=".8"/><circle cx="819" cy="538" r="1.7" opacity=".78"/><circle cx="773" cy="707" r="1" opacity=".5"/>
+    <circle cx="570" cy="74" r="1" opacity=".6"/><circle cx="49" cy="617" r="1" opacity=".6"/><circle cx="363" cy="715" r="1.5" opacity=".75"/>
+  </g>
+  <ellipse cx="456" cy="378" stroke="#826be2" stroke-opacity=".2" stroke-width="49" filter="url(#blur)" rx="327" ry="129" transform="rotate(-17 456 378)"/>
+  <ellipse cx="456" cy="378" stroke="url(#ring)" stroke-width="27" rx="341" ry="126" transform="rotate(-17 456 378)"/>
+  <ellipse cx="456" cy="378" stroke="url(#ringDark)" stroke-width="9" rx="344" ry="131" transform="rotate(-17 456 378)"/>
+  <ellipse cx="456" cy="378" stroke="#c5b9ff" stroke-opacity=".7" stroke-width="3" filter="url(#glow)" rx="341" ry="126" transform="rotate(-17 456 378)"/>
+  <circle cx="456" cy="378" r="216" fill="#9380ff" opacity=".14" filter="url(#blur)"/>
+  <circle cx="456" cy="378" r="213" fill="url(#world)"/>
+  <g clip-path="url(#worldClip)" opacity=".28">
+    <path stroke="#c4b8ff" stroke-width="1.4" d="M220 258c101 41 209 46 339 7M208 298c118 39 252 44 401 2M197 344c123 32 279 35 430-1M209 407c112 15 253 14 399-20M232 468c100-6 225-23 337-59M273 524c78-20 172-44 253-76"/>
+    <path stroke="#8a77e8" stroke-width="1.2" d="M339 170c-52 115-55 288-1 420M401 164c-33 122-35 307-1 428M473 165c-15 130-17 299 1 425M542 182c7 118 8 272 3 383"/>
+  </g>
+  <path d="M248 280c47-72 117-115 205-116" stroke="#d7d0ff" stroke-linecap="round" stroke-opacity=".34" stroke-width="4"/>
+  <ellipse cx="456" cy="378" stroke="#eeeaff" stroke-opacity=".4" stroke-width="1.4" rx="213" ry="213"/>
+  <ellipse cx="456" cy="378" stroke="#a799ff" stroke-opacity=".28" stroke-width="2" rx="239" ry="239"/>
+  <ellipse cx="456" cy="378" stroke="#8472df" stroke-opacity=".18" stroke-width="1" rx="263" ry="263"/>
+</svg>
