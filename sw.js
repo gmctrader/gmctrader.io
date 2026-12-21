@@ -14,7 +14,7 @@
  *    never linger and serve stale code.
  */
 
-const CACHE_VERSION = 'gd-shell-v60';
+const CACHE_VERSION = 'gd-shell-v61';
 const APP_SHELL = [
   './index.html',
   './app.html',
