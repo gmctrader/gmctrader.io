@@ -1,5 +1,6 @@
 {
   "hosting": {
+   "site": "ghost-discipline",
     "public": ".",
     "ignore": [
       "firebase.json",
