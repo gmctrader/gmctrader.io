@@ -1,0 +1,54 @@
+/* Seven images placed down the page, tilting in 3D with scroll, swipe and mouse. */
+(()=>{
+const base=new URL('img/',document.currentScript.src).href;
+// image, section it sits behind, side (-1 left, 1 right)
+const plan=[['rocket','.hero',1],['comet','#markets',-1],['sunrise','#approach',1],['blackhole','#platform',-1],['ring','#preview-gallery',1],['astronaut','#membership',-1],['ascend','#faq',1]];
+const css=document.createElement('style');
+css.textContent=`.gd3d{position:absolute;left:0;top:0;width:100%;overflow:hidden;z-index:-1;pointer-events:none}
+.gd3d figure{position:absolute;margin:0;width:min(46vw,620px);aspect-ratio:9/16;opacity:.85}
+.gd3d img{display:block;width:100%;height:100%;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 58%,transparent);mask-image:radial-gradient(ellipse closest-side,#000 58%,transparent)}
+@media(min-width:900px){.gd3d{mix-blend-mode:screen}}
+@media(max-width:720px){.gd3d figure{width:88vw;opacity:.6}}
+.hero-celestial{display:none}`;
+document.head.appendChild(css);
+const layer=document.createElement('div');layer.className='gd3d';layer.setAttribute('aria-hidden','true');
+const items=plan.map(([name,sel,side])=>{const el=document.createElement('figure'),img=new Image();img.alt='';img.loading='lazy';img.decoding='async';img.src=base+name+'.webp';el.appendChild(img);layer.appendChild(el);return{el,sel,side,mid:0};});
+document.body.appendChild(layer);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const s={x:0,y:0,vx:0,vy:0,tx:0,ty:0};
+const clamp=(v,a=1)=>Math.max(-a,Math.min(a,v));
+function layout(){
+ const top=document.body.getBoundingClientRect().top,end=document.querySelector('footer')||document.querySelector('main')||document.body;
+ layer.style.height=end.getBoundingClientRect().bottom-top+'px';
+ for(const it of items){
+  const sec=document.querySelector(it.sel);it.el.hidden=!sec;if(!sec)continue;
+  const r=sec.getBoundingClientRect(),w=it.el.offsetWidth,off=innerWidth<=720?.2:.08;
+  it.mid=r.top+scrollY+r.height/2;
+  it.el.style.top=r.top-top+r.height/2-w*8/9+'px';
+  it.el.style.left=(it.side<0?-w*off:layer.clientWidth-w*(1-off))+'px';
+ }
+ draw(0);
+}
+function draw(t){
+ items.forEach((it,i)=>{
+  const p=(it.mid-scrollY-innerHeight/2)/innerHeight;if(Math.abs(p)>2)return;
+  const c=still?0:clamp(p),a=Math.abs(c),float=still?0:Math.sin(t/2400+i*1.7)*12;
+  it.el.style.transform=`perspective(1100px) translate3d(${it.side*a*70+s.x*36}px,${c*90+float+s.y*24}px,${90-a*150}px) rotateX(${c*24-s.y*12}deg) rotateY(${-it.side*(12+a*26)+s.x*18}deg) rotateZ(${c*it.side*5}deg)`;
+ });
+}
+function tick(t){
+ for(const k of ['x','y']){const v='v'+k;s[v]=(s[v]+(s['t'+k]-s[k])*.04)*.88;s[k]=clamp(s[k]+s[v],1.4);}
+ draw(t);requestAnimationFrame(tick);
+}
+if(!still){
+ let px=0,py=0,last=scrollY;
+ addEventListener('touchstart',e=>{px=e.touches[0].clientX;py=e.touches[0].clientY;},{passive:true});
+ addEventListener('touchmove',e=>{const t=e.touches[0];s.vx+=clamp((t.clientX-px)*.003,.15);s.vy+=clamp((t.clientY-py)*.0015,.1);px=t.clientX;py=t.clientY;},{passive:true});
+ addEventListener('scroll',()=>{s.vy-=clamp((scrollY-last)*.0006,.06);last=scrollY;},{passive:true});
+ addEventListener('mousemove',e=>{if(matchMedia('(pointer:fine)').matches){s.tx=e.clientX/innerWidth-.5;s.ty=e.clientY/innerHeight-.5;}},{passive:true});
+ requestAnimationFrame(tick);
+}else addEventListener('scroll',()=>draw(0),{passive:true});
+addEventListener('resize',layout);
+if('ResizeObserver'in window)new ResizeObserver(layout).observe(document.querySelector('main')||document.body);
+layout();
+})();
