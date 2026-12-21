@@ -78,6 +78,18 @@ body::before{
 .market-section{position:relative}
 .market-section::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,rgba(117,99,200,.035) 50%,transparent 85%)}
 
+/* Give the landing hero the Orbita silhouette: open space first, product preview second. */
+.hero{overflow:hidden;min-height:720px;padding-top:92px;padding-bottom:104px}
+.hero-celestial{z-index:0!important;top:-2%;right:-15%;width:min(78vw,990px);height:min(78vw,850px);opacity:.94}
+.hero-copy,.visual-stage{position:relative;z-index:1}
+#heroTitle{font-size:clamp(56px,6.2vw,78px)!important;line-height:.98;max-width:9.4ch}
+.visual-stage{width:min(100%,540px);justify-self:end;transform:translateY(36px) scale(.91);transform-origin:center right}
+.visual{border-radius:26px;box-shadow:0 48px 110px -55px #000,0 0 68px -48px rgba(158,133,255,.64),inset 0 1px rgba(255,255,255,.14)}
+.nav{z-index:20}
+.nav-inner{transform:none!important}
+@media(max-width:1000px){.hero{min-height:0;padding-top:66px;padding-bottom:76px}.hero-celestial{top:-4%;right:-28%;width:min(112vw,820px);height:min(104vw,760px);opacity:.82}.#heroTitle{font-size:clamp(54px,8.4vw,78px)!important;max-width:10ch}.visual-stage{width:min(88%,720px);justify-self:center;transform:translateY(0) scale(.96);transform-origin:center}}
+@media(max-width:720px){.hero{padding-top:52px;padding-bottom:58px}.hero-celestial{top:1%;right:-52%;width:145vw;height:132vw;opacity:.72}#heroTitle{font-size:clamp(48px,12vw,68px)!important;max-width:10.4ch}.visual-stage{width:100%;transform:none}}
+
 @media(max-width:720px){
   .space-field{opacity:.08!important}
   .hero-celestial{opacity:.42}
