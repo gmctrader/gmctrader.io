@@ -1,5 +1,4 @@
-/* A quieter cosmic layer for the public front door. The product keeps its
-   own mint identity while borrowing Orbita's sense of depth and light. */
+/* Shared orbital visual system for the public front door and member workspace. */
 :root{
   --cosmic-violet:#a98aff;
   --cosmic-blue:#728eff;
@@ -246,7 +245,7 @@ html[data-theme="slate"] .quick-chip.prompt-card:hover,html[data-theme="slate"] 
   .gd-cursor-ring{width:31px;height:31px;border:1px solid rgba(196,177,255,.68);border-radius:50%;background:radial-gradient(circle,rgba(145,121,255,.12),rgba(89,198,203,.045) 58%,transparent 72%);box-shadow:0 0 20px rgba(148,122,255,.18),inset 0 0 12px rgba(148,122,255,.08);transition:width .2s cubic-bezier(.22,1,.36,1),height .2s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s,opacity .2s}
   .gd-cursor-core{width:4px;height:4px;border-radius:50%;background:#e7e1ff;box-shadow:0 0 12px 3px rgba(163,140,255,.55);transition:opacity .15s}
   .gd-cursor-ring.is-visible,.gd-cursor-core.is-visible{opacity:1}
-  .gd-cursor-action .gd-cursor-ring{width:45px;height:45px;border-color:rgba(127,224,219,.78);background:radial-gradient(circle,rgba(106,206,209,.12),rgba(151,122,255,.06) 62%,transparent 75%);box-shadow:0 0 27px rgba(109,202,211,.2),inset 0 0 12px rgba(151,122,255,.12)}
+  .gd-cursor-action .gd-cursor-ring{width:45px;height:45px;border-color:rgba(190,172,255,.82);background:radial-gradient(circle,rgba(153,126,255,.16),rgba(151,122,255,.06) 62%,transparent 75%);box-shadow:0 0 27px rgba(133,104,238,.28),inset 0 0 12px rgba(151,122,255,.12)}
   .gd-cursor-down .gd-cursor-ring{width:24px;height:24px}
 }
 

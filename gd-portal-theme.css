@@ -2,7 +2,7 @@
    Default look: near-black base + teal glow (top-right) + indigo glow (bottom-left), INK surfaces (solid, matte, no blur).
    3D workspace is opt-in (Elite and up) and only adds html[data-gd3d="on"] rules at the bottom.
    Loaded by index, app, scife, welcome and admin. Safe to remove: delete the <link> and <script> tags. */
-:root{--gdx-teal:94,234,212;--gdx-indigo:124,140,255;
+:root{--gdx-teal:167,145,255;--gdx-indigo:111,132,255;
   --ink-bg:#05070a;--ink-rgb:11,14,19;--ink-a:1;--ink-card-rgb:16,20,26;--ink-tile-rgb:24,28,34;
   --ink-line:rgba(255,255,255,.075);--ink-line-hi:rgba(255,255,255,.14)}
 
@@ -45,10 +45,10 @@ html:not([data-theme="light"]) :is(.tab-btn,.side-navbtn,.quick-chip,.desktop-na
 html:not([data-theme="light"]) :is(.tab-btn,.side-navbtn,.quick-chip).on,
 html:not([data-theme="light"]) :is(.tab-btn,.side-navbtn)[aria-selected="true"]{
   background-color:rgba(var(--gdx-teal),.10)!important;background-image:none!important;border:1px solid rgba(var(--gdx-teal),.45)!important;box-shadow:none!important}
-/* primary = the teal→indigo pill from the reference, flat, dark ink label */
+/* Orbita-inspired primary action: crisp ivory pill against the night palette. */
 html:not([data-theme="light"]) :is(.btn-primary,.send-btn,.boot-enter-btn,button[type="submit"].btn){
-  background:linear-gradient(90deg,rgb(var(--gdx-teal)),rgb(var(--gdx-indigo)))!important;color:#06080c!important;border:0!important;
-  box-shadow:0 10px 30px -14px rgba(var(--gdx-teal),.55)!important;text-shadow:none!important}
+  background:#f7f5ff!important;color:#090811!important;border:1px solid rgba(255,255,255,.86)!important;
+  box-shadow:0 10px 32px -20px rgba(255,255,255,.7)!important;text-shadow:none!important}
 :is(.btn-primary,.btn-gold,.btn){text-shadow:none}
 .btn-primary::before,.btn-gold::before{display:none!important}
 html:not([data-theme="light"]) .btn-gold{box-shadow:none!important}
@@ -108,14 +108,15 @@ html.motion-reduced #gd3dIntro{display:none!important}
 
 /* ============ Flat by default: the old 3D set pieces are retired unless the Elite 3D workspace is on ============ */
 /* retired set pieces, in every mode (the 3D workspace has its own redesigned scene) */
-:is(.hero-celestial,.visual-orbit,.visual-stage::before,.visual-stage::after,#bootSplash::before,#bootSplash::after){display:none!important}
+:is(.visual-orbit,.visual-stage::before,.visual-stage::after,#bootSplash::before,#bootSplash::after){display:none!important}
 html:not([data-gd3d]) :is(.visual-stage,.preview-grid,.preview-carousel,.preview-card,.method-card,.feature,.plan,.auth-card,.visual,.visual-float){perspective:none!important;transform-style:flat!important}
 html:not([data-gd3d]) :is(.method-card,.feature,.plan,.visual,.auth-card){transform:none!important}
 html:not([data-gd3d]) :is(.method-card,.feature,.plan):hover{transform:translateY(-2px)!important}
 html:not([data-gd3d]) .preview-card:nth-child(n),html:not([data-gd3d]) .preview-card:hover{transform:scale(var(--card-scale,1))!important}
 html:not([data-gd3d]) .preview-card img{transform:none!important}
-#heroTitle em{background:linear-gradient(90deg,rgb(var(--gdx-teal)),rgb(var(--gdx-indigo)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-/* landing page: swap the sage green for the reference teal */
-:root{--mint:#5eead4;--mint-deep:#2f8f82}
+#heroTitle em{background:linear-gradient(90deg,#bcaaff,#858dff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+/* Orbita-inspired primary actions stay ivory across all dark product screens. */
+html[data-theme="slate"] .btn-primary,html[data-theme="slate"] .btn-gold{border:1px solid #f7f5ff!important;background:#f7f5ff!important;color:#090811!important;box-shadow:0 10px 32px -20px rgba(255,255,255,.7)!important}
+html[data-theme="slate"] .btn-primary:hover,html[data-theme="slate"] .btn-gold:hover{background:#ded8ff!important;border-color:#ded8ff!important;color:#08070d!important}
 
 button.switch{padding:0;-webkit-appearance:none;appearance:none}
