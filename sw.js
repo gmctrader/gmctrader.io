@@ -14,7 +14,7 @@
  *    never linger and serve stale code.
  */
 
-const CACHE_VERSION = 'gd-shell-v62';
+const CACHE_VERSION = 'gd-shell-v63';
 const APP_SHELL = [
   './index.html',
   './app.html',
@@ -34,6 +34,14 @@ const APP_SHELL = [
   './gd-cosmic-refinement.css',
   './gd-reactor.css',
   './gd-reactor.js',
+  './space3d/space3d.js',
+  './space3d/img/rocket.webp',
+  './space3d/img/comet.webp',
+  './space3d/img/sunrise.webp',
+  './space3d/img/blackhole.webp',
+  './space3d/img/ring.webp',
+  './space3d/img/astronaut.webp',
+  './space3d/img/ascend.webp',
   './orbit-planet.svg',
   './bg-planet.webp',
   './home',

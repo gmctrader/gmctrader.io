@@ -15,10 +15,10 @@
   const colors = s => s.preset === 'custom' ? [mix(s.custom, 255, .3), s.custom, mix(s.custom, 0, .82)] : PRE[s.preset].slice(1);
 
   const css = d.createElement('style');
-  css.textContent = `html[data-gdl-card=solid] .card{background:#0b1210!important;backdrop-filter:none!important}
-html[data-gdl-card=outline] .card{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important;border:1px solid var(--bronze)!important}
-html[data-gdl-r] .card,html[data-gdl-r] .btn{border-radius:var(--gdl-r)!important}
-html[data-gdl-density=compact] .card{padding:14px 16px!important}html[data-gdl-density=spacious] .card{padding:30px 34px!important}
+  css.textContent = `html:root[data-gdl-card=solid] :is(.card,.auth-card,.package-card,.ep-card){background:#0b1210!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root[data-gdl-card=outline] :is(.card,.auth-card,.package-card,.ep-card){background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:1px solid var(--bronze)!important}
+html:root[data-gdl-r] :is(.card,.btn,.auth-card,.package-card,.ep-card){border-radius:var(--gdl-r)!important}
+html:root[data-gdl-density=compact] :is(.card,.auth-card,.package-card,.ep-card){padding:14px 16px!important}html:root[data-gdl-density=spacious] :is(.card,.auth-card,.package-card,.ep-card){padding:30px 34px!important}
 html[data-gdl-glow] #gdxBg::after{content:'';position:absolute;inset:0;background:radial-gradient(900px 520px at 12% -8%,rgba(var(--gdl-rgb),var(--gdl-glow)),transparent 62%),radial-gradient(700px 480px at 100% 100%,rgba(var(--gdl-rgb),calc(var(--gdl-glow)*.7)),transparent 62%)}
 html[data-gdl-font] body,html[data-gdl-font] button,html[data-gdl-font] input,html[data-gdl-font] select,html[data-gdl-font] textarea{font-family:var(--gdl-font),sans-serif!important}
 .gs{margin-bottom:var(--gs-gap,18px)}.gs-hero p{max-width:720px;color:var(--slate,#9fb0a8);line-height:1.7}.gs-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.gs-chips span{padding:6px 12px;border:1px solid var(--bronze-dim,#063b2c);border-radius:99px;font-size:12px;color:var(--bronze-bright)}
@@ -35,7 +35,7 @@ html[data-gdl-font] body,html[data-gdl-font] button,html[data-gdl-font] input,ht
     a.forEach(x => root.removeAttribute(x));
     if (!on) return;
     const [br, ba, di] = colors(s);
-    if (s.preset !== 'emerald') { root.style.setProperty('--bronze-bright', br); root.style.setProperty('--bronze', ba); root.style.setProperty('--bronze-dim', di); }
+    root.style.setProperty('--bronze-bright', br, 'important'); root.style.setProperty('--bronze', ba, 'important'); root.style.setProperty('--bronze-dim', di, 'important');
     root.style.setProperty('--gdl-rgb', rgb(ba)); root.style.setProperty('--gdl-glow', GLOW[s.glow]);
     if (s.glow !== 'off') root.setAttribute('data-gdl-glow', '');
     if (s.card !== 'glass') root.setAttribute('data-gdl-card', s.card);
@@ -44,7 +44,7 @@ html[data-gdl-font] body,html[data-gdl-font] button,html[data-gdl-font] input,ht
     if (s.font !== 'default') {
       const f = FONTS[s.font][1];
       if (!$('gdlFont-' + s.font)) { const l = d.createElement('link'); l.id = 'gdlFont-' + s.font; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g, '+') + ':wght@400;500;600;700&display=swap'; d.head.appendChild(l); }
-      root.setAttribute('data-gdl-font', ''); root.style.setProperty('--gdl-font', `'${f}'`);
+      root.setAttribute('data-gdl-font', ''); root.style.setProperty('--gdl-font', `'${f}'`, 'important');
     }
   }
   const seg = (k, opts, cur) => `<div class="gs-seg" role="group">${Object.entries(opts).map(([v, t]) => `<button type="button" data-sk="${k}" data-sv="${v}" class="${cur === v ? 'on' : ''}">${Array.isArray(t) ? t[0] : t}</button>`).join('')}</div>`;
