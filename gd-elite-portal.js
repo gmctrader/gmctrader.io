@@ -28,13 +28,30 @@
   const sw = (id, on, label) => `<button type="button" class="switch${on ? ' on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${label}"></button>`;
   const seg = (key, opts, cur) => `<div class="ep-seg" data-key="${key}" role="group">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 
+  const bgHTML = () => `<div class="card ep-card"><h3>Background image</h3><p class="ep-sub">Use your own picture behind every page on this device. Shows in the dark theme.</p><div class="ep-file"><input type="file" id="epBg" accept="image/*" aria-label="Choose background image"><button type="button" class="btn btn-ghost" id="epBgReset">Restore moon surf</button></div></div>`;
+  const toast = m => { if (typeof showToast === 'function') showToast(m); };
+  function setBg(file) {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onerror = () => { URL.revokeObjectURL(url); toast('That file could not be read as an image.'); };
+    img.onload = () => {
+      const k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = d.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      try { localStorage.setItem('gd_bg_image', c.toDataURL('image/jpeg', .8)); dispatchEvent(new Event('gd:bg')); toast('Background updated.'); }
+      catch (e) { toast('Not enough browser storage. Try a smaller image.'); }
+    };
+    img.src = url;
+  }
+  d.addEventListener('change', e => { if (e.target.id === 'epBg' && e.target.files[0]) setBg(e.target.files[0]); });
+  d.addEventListener('click', e => { if (e.target.id === 'epBgReset') { try { localStorage.removeItem('gd_bg_image'); } catch (x) {} dispatchEvent(new Event('gd:bg')); toast('Moon surf restored.'); } });
+
   function lockedHTML() {
     return `<div class="card ep-lock"><div class="ep-kicker">Elite portal</div><h2 style="justify-content:center">The Elite Portal is for <span class="accent">Elite</span> and up</h2>
       <p class="page-sub" style="max-width:460px;margin:8px auto 20px">Switch on the cinematic 3D workspace, tune the scene to your desk, and use the portal tools reserved for Elite and Premium members.</p>
-      <button class="btn btn-primary" type="button" onclick="openPackageRequest('elite')">Request Elite →</button></div>`;
+      <button class="btn btn-primary" type="button" onclick="openPackageRequest('elite')">Request Elite →</button></div>${bgHTML()}`;
   }
   function portalHTML() {
-    const s = cfg(), on = !!s.threeD, dim = on ? '' : ' style="opacity:.45;pointer-events:none"';
+    const s = cfg(), on = !!s.threeD, dim = '';
     return `<div class="ep-grid">
       <div class="card ep-card"><div class="ep-kicker">Workspace</div><h3>3D workspace <span class="ep-pill">Elite</span></h3>
         <p class="ep-sub">Off by default. When enabled it plays a 30-second motion load, then transforms into a live depth scene behind your desk.</p>
@@ -46,7 +63,7 @@
         <div class="ep-row"${dim}><div><b>Accent</b><small>Scene lines and the top-right glow</small></div><div class="ep-swatches" data-key="accent">${Object.entries(ACC).map(([k, c]) => `<button type="button" class="ep-swatch${(s.accent || 'teal') === k ? ' on' : ''}" data-v="${k}" aria-label="${k}" style="background:${c}"></button>`).join('')}</div></div>
         <div class="ep-row"${dim}><div><b>Depth tilt</b><small>Cards lean toward your cursor</small></div>${sw('epTilt', s.tilt !== false, 'Depth tilt')}</div></div>
       <div class="card ep-card"><div class="ep-kicker">Tools</div><h3>Session clock</h3><p class="ep-sub">Major forex sessions in UTC. Hours are approximate and do not shift for daylight saving.</p>
-        <div class="ep-clock" id="epClock">--:--:--</div><div id="epSessions"></div></div></div>`;
+        <div class="ep-clock" id="epClock">--:--:--</div><div id="epSessions"></div></div>${bgHTML()}</div>`;
   }
   function tickClock() {
     const c = $('epClock'); if (!c) return;
@@ -76,11 +93,12 @@
     const t = e.target.closest('button,.switch'); if (!t || !isEliteNow()) return;
     if (t.id === 'epThreeD') return toggle3D();
     if (t.id === 'epReplay') { const g = await gdLoad3D().catch(() => null); if (g) g.replayIntro(); return; }
-    if (t.id === 'epTilt') { const g = await gdLoad3D().catch(() => null); if (g) { g.set({ tilt: !(g.settings().tilt !== false) }); render(); } return; }
+    if (t.id === 'epTilt') { const g = await gdLoad3D().catch(() => null); if (g) { g.set({ tilt: !(g.settings().tilt !== false) }); if (!g.isOn()) g.enable({ intro: false }); render(); } return; }
     const holder = t.closest('[data-key]'); if (!holder || !t.dataset.v) return;
     const g = await gdLoad3D().catch(() => null); if (!g) return;
     const k = holder.dataset.key, v = k === 'intensity' ? +t.dataset.v : t.dataset.v;
     g.set({ [k]: v });
+    if (!g.isOn()) g.enable({ intro: false });
     render();
   });
   d.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('switch') && e.target.closest('#elitePortalRoot')) { e.preventDefault(); e.target.click(); } });

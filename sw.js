@@ -14,7 +14,7 @@
  *    never linger and serve stale code.
  */
 
-const CACHE_VERSION = 'gd-shell-v59';
+const CACHE_VERSION = 'gd-shell-v60';
 const APP_SHELL = [
   './index.html',
   './app.html',
@@ -35,6 +35,7 @@ const APP_SHELL = [
   './gd-reactor.css',
   './gd-reactor.js',
   './orbit-planet.svg',
+  './moon-surf.jpg',
   './home',
   './workspace?signin=1',
   './companion?full=1',
@@ -88,11 +89,11 @@ self.addEventListener('fetch', (event) => {
     }
     return res;
   });
-  if (req.destination === 'document') {
+  if (['document', 'script', 'style'].includes(req.destination)) {
     event.respondWith(networkPromise.catch(async () => {
-      return await caches.match(req, { ignoreSearch: true })
-        || await caches.match('./home')
-        || await caches.match('./index.html');
+      const hit = await caches.match(req, { ignoreSearch: true });
+      if (req.destination !== 'document') return hit || Response.error();
+      return hit || await caches.match('./home') || await caches.match('./index.html');
     }));
     return;
   }
