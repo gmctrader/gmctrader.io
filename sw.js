@@ -2,9 +2,9 @@
  * Ghost Discipline / SciFe — service worker
  *
  * Strategy:
- *  - App shell (HTML/manifest/icons) is precached on install and served
- *    stale-while-revalidate so an available shell opens immediately, with
- *    successful same-origin requests refreshing the cache in the background.
+ *  - App shell documents are precached, then refreshed network-first. A
+ *    cached copy is used only when the network is unavailable, so deploys
+ *    replace the shell on the next navigation without losing offline access.
  *  - Everything cross-origin (Supabase, Google Fonts, jsDelivr, speech
  *    APIs, etc.) is left completely alone — never intercepted, never
  *    cached — so auth, live data, and voice features always hit the
@@ -14,7 +14,7 @@
  *    never linger and serve stale code.
  */
 
-const CACHE_VERSION = 'gd-shell-v54';
+const CACHE_VERSION = 'gd-shell-v55';
 const APP_SHELL = [
   './index.html',
   './app.html',
@@ -31,6 +31,8 @@ const APP_SHELL = [
   './gd-order-scans.js',
   './gd-fullscreen.js',
   './gd-liquid-nav.js',
+  './gd-cosmic-refinement.css',
+  './gd-cursor.js',
   './home',
   './workspace?signin=1',
   './companion?full=1',
@@ -84,15 +86,20 @@ self.addEventListener('fetch', (event) => {
     }
     return res;
   });
+  if (req.destination === 'document') {
+    event.respondWith(networkPromise.catch(async () => {
+      return await caches.match(req, { ignoreSearch: true })
+        || await caches.match('./home')
+        || await caches.match('./index.html');
+    }));
+    return;
+  }
   event.waitUntil(networkPromise.then(() => undefined).catch(() => undefined));
   event.respondWith((async () => {
     const cached = await caches.match(req, { ignoreSearch: true });
     if (cached) return cached;
-    try {
-      return await networkPromise;
-    } catch (error) {
-      return await caches.match('./home') || await caches.match('./index.html');
-    }
+    try { return await networkPromise; }
+    catch (error) { return await caches.match('./home') || await caches.match('./index.html'); }
   })());
 });
 
