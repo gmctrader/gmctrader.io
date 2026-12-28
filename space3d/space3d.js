@@ -3,9 +3,9 @@
 // The signed-in workspace skips this art layer: it animates every frame and causes stutter.
 if(document.getElementById('appShell'))return;
 const base=new URL('img/',document.currentScript.src).href;
-const landing=[['rocket','.hero',1],['comet','#markets',-1],['sunrise','#approach',1],['blackhole','#platform',-1],['ring','#preview-gallery',1],['astronaut','#membership',-1],['ascend','#faq',1]];
+const landing=[['comet','#markets',-1],['sunrise','#approach',1],['blackhole','#platform',-1],['ring','#preview-gallery',1],['astronaut','#membership',-1],['ascend','#faq',1]];
 const app=[
- ['rocket','#authScreen .auth-brand',-1],['comet','#authScreen .auth-card',1],
+ ['comet','#authScreen .auth-card',1],
  ['ascend','#hud .view.active:not(#view-elite)',1],
  ['sunrise','#view-elite .ep-grid .ep-card:nth-child(1)',-1],['blackhole','#view-elite .ep-grid .ep-card:nth-child(2)',1],
  ['ring','#view-elite .ep-grid .ep-card:nth-child(3)',-1],['astronaut','#view-elite .ep-grid .ep-card:nth-child(4)',1],

@@ -5,6 +5,7 @@
 (() => {
   const d = document, root = d.documentElement, KEY = 'gd_colors';
   const PACKS = [
+    { id: 'launch',   name: 'Launch Amber',   a: '#f4a85c', b: '#33496e', f: '#ffe6c7', bg: 'rocket' },
     { id: 'aurora',   name: 'Aurora Pink',    a: '#f0559f', b: '#7a3fa8', f: '#ffd3e6', bg: 'alpine' },
     { id: 'orbit',    name: 'Orbit Ice',      a: '#9cc6ee', b: '#2b4c70', f: '#f4a574', bg: 'orbit' },
     { id: 'vortex',   name: 'Crimson Vortex', a: '#f25a6e', b: '#46627c', f: '#d5e6f5', bg: 'vortex' },
@@ -18,7 +19,7 @@
     { id: 'white',    name: 'White',          a: '#ffffff', b: '#c4c4c4', f: '#ffffff', photo: 'grayscale(1) brightness(1.35)' },
     { id: 'black',    name: 'Black',          a: '#9a9a9a', b: '#3a3a3a', f: '#dcdcdc', photo: 'grayscale(1) brightness(.5) contrast(1.15)' }
   ];
-  const DEFAULTS = { pack: 'aurora', hue: 0, clear: 45 };
+  const DEFAULTS = { pack: 'launch', hue: 0, clear: 45 };
   let S = Object.assign({}, DEFAULTS);
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -27,11 +28,12 @@
   const BGS = [
     { id: 'orbit',  name: 'Background 1', pack: 'orbit' },
     { id: 'vortex', name: 'Background 2', pack: 'vortex' },
-    { id: 'alpine', name: 'Background 3', pack: 'aurora' }
+    { id: 'alpine', name: 'Background 3', pack: 'aurora' },
+    { id: 'rocket', name: 'Background 4', pack: 'launch' }
   ];
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const isElite = () => { try { return typeof tierAtLeast === 'function' && tierAtLeast('elite'); } catch (e) { return false; } };
-  const current = () => { const r = d.getElementById('gdReactor'); return (r && r.dataset.bg) || get('gd_bg_choice') || 'alpine'; };
+  const current = () => { const r = d.getElementById('gdReactor'); return (r && r.dataset.bg) || get('gd_bg_choice') || 'rocket'; };
 
   // hex -> [h,s,l], so the hue slider can turn all three colours together.
   const hsl = hex => {

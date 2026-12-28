@@ -11,7 +11,7 @@
     let own = null, choice = null, elite = false;
     try { own = localStorage.getItem('gd_bg_image'); choice = localStorage.getItem('gd_bg_choice'); elite = localStorage.getItem('gd_elite_ok') === '1'; } catch (e) {}
     const mine = elite && own && (!choice || choice === 'own');
-    box.dataset.bg = mine ? 'own' : choice === 'orbit' || choice === 'vortex' ? choice : 'alpine';
+    box.dataset.bg = mine ? 'own' : choice === 'orbit' || choice === 'vortex' || choice === 'alpine' ? choice : 'rocket';
     box.firstChild.style.backgroundImage = mine ? `url("${own}")` : '';
   };
   paint(); addEventListener('gd:bg', paint); addEventListener('storage', paint);

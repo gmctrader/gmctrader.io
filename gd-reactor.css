@@ -119,11 +119,13 @@ html:root:not([data-theme="light"]) .nav:has(>.nav-inner){position:fixed!importa
 
 html:root:not([data-theme="light"]) .hero h1 em{background-image:linear-gradient(90deg,#fff,#cfe0ff)!important}
 
-/* ---------- default background: blue planet (bg-planet.webp); a custom gd_bg_image still overrides it ---------- */
+/* ---------- default background: rocket launch (bg-rocket.webp); a custom gd_bg_image still overrides it ---------- */
 #gdReactor{background:#000!important;opacity:1!important}
 #gdReactor :is(.gdr,.gdr-stars,.gdr-floor),#gdReactor .gdr-photo::after{display:none!important}
-#gdReactor .gdr-photo{background:#000 url(bg-alpine.webp?v=2) center 48%/cover no-repeat;opacity:1!important}
+#gdReactor .gdr-photo{background:#000 url(bg-rocket.webp) center 42%/cover no-repeat;opacity:1!important}
 @media (orientation:portrait){#gdReactor .gdr-photo{background-position:center}}
+#gdReactor[data-bg=alpine] .gdr-photo{background-image:url(bg-alpine.webp?v=2);background-position:center 48%}
+@media (orientation:portrait){#gdReactor[data-bg=alpine] .gdr-photo{background-position:center}}
 #gdReactor[data-bg=orbit] .gdr-photo{background-image:url(bg-orbit.webp?v=2);background-position:center 52%}
 #gdReactor[data-bg=vortex] .gdr-photo{background-image:url(bg-vortex.webp?v=2);background-position:center}
 @media (orientation:portrait){#gdReactor:is([data-bg=orbit],[data-bg=vortex]) .gdr-photo{background-position:center}}
