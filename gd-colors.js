@@ -57,6 +57,7 @@
   }
 
   const R = 'html[data-gdc]';
+  const H = R + ':not(#_a):not(#_b):not(#_c)'; // stronger, to beat the nav's own !important rules
   const style = d.createElement('style');
   style.textContent = `
 ${R}, ${R} body{background-color:var(--gdc-bg)!important}
@@ -68,6 +69,22 @@ ${R} :is(.modal,.desktop-nav-menu){background:rgba(var(--gdc-surface),.96)!impor
 ${R}[data-gdc-glass] #appShell#appShell#appShell :is(.card,.hero-stat){-webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px rgba(255,255,255,.28),0 24px 60px -34px #000!important}
 ${R} .gdl-item.on svg{color:var(--gdc-a)!important;filter:none}
 ${R} :is(.gdl-log,.scife-fab){background:linear-gradient(135deg,var(--gdc-f),var(--gdc-a) 55%,var(--gdc-b))!important;color:#0b0d0c!important}
+/* Navigation: desktop capsule, its tray and "More" sheet, phone top and bottom bars, side drawer. */
+${H}{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.24),rgba(var(--gdc-rgb-b),.16) 55%,rgba(var(--gdc-rgb-b),.26)),rgba(var(--gdc-surface),.84)}
+${H}:not([data-gdc-glass]) .tab-bar{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.24),rgba(var(--gdc-rgb-b),.2)),rgba(var(--gdc-surface),.95)}
+${H}[data-gdc-glass]{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.2),rgba(var(--gdc-rgb-b),.1) 55%,rgba(var(--gdc-rgb-b),.2)),rgba(var(--gdc-surface),.4)}
+${H} #gdlNav#gdlNav :is(#gdlGlass,#gdlTray),${H} #gdlSheet#gdlSheet,
+${H}.gdl-on #desktopNav#desktopNav .desktop-nav-brand,
+${H}:not(.gdl-on) #desktopNav#desktopNav,
+${H} :is(.mobile-topbar,.tab-bar),
+${H} #appShell#appShell>.sidebar,
+${H} .plan-badge,${H} .plan-badge-mobile{background:var(--gdc-nav)!important;border-color:rgba(var(--gdc-rgb),.34)!important}
+${H} #gdlNav#gdlNav #gdlLens{background:radial-gradient(130% 100% at 28% 0%,rgba(255,255,255,.24),rgba(var(--gdc-rgb),.18) 55%),rgba(var(--gdc-rgb),.16)!important;border-color:rgba(var(--gdc-rgb),.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 22px -12px rgba(0,0,0,.7),0 0 16px -6px rgba(var(--gdc-rgb),.6)!important}
+${H} #gdlNav#gdlNav .gdl-item.on svg,${H} :is(#gdlNav,#gdlSheet) :is(.gdl-chip,.gdl-row).on :is(svg,.gdl-ico){color:var(--gdc-a)!important;filter:none}
+${H} :is(#gdlNav,#gdlSheet) :is(.gdl-chip,.gdl-row).on{background:rgba(var(--gdc-rgb),.2)!important;box-shadow:inset 0 0 0 1px rgba(var(--gdc-rgb),.42)!important}
+${H} :is(.gdl-item,.gdl-chip,.gdl-row,.gdl-log,.gdl-head button):focus-visible{outline-color:var(--gdc-a)!important}
+${H} :is(.tab-btn,.side-navbtn).active{color:#fff!important;background:rgba(var(--gdc-rgb),.2)!important;border-color:var(--gdc-a)!important}
+${H} :is(.tab-btn,.side-navbtn).active svg{color:var(--gdc-a)!important}
 #gdcBtn{position:fixed;left:20px;bottom:20px;z-index:998;width:46px;height:46px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.5);background:conic-gradient(var(--gdc-a) 0 33%,var(--gdc-b) 0 66%,var(--gdc-f) 0);box-shadow:0 10px 28px -10px #000}
 #gdcPanel{position:fixed;left:20px;bottom:76px;z-index:3001;width:min(300px,calc(100vw - 40px));max-height:calc(100dvh - 110px);overflow:auto;padding:18px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:#0e100f;color:#f2f4f3;font:13px/1.4 system-ui,sans-serif;box-shadow:0 30px 70px -20px #000}
 #gdcPanel[hidden]{display:none}
@@ -81,6 +98,7 @@ ${R} :is(.gdl-log,.scife-fab){background:linear-gradient(135deg,var(--gdc-f),var
 #gdcPanel input[type=range]{width:100%;accent-color:var(--gdc-a,#3ecf9b)}
 #gdcPanel .gdc-check{display:flex;gap:8px;align-items:center;cursor:pointer}
 #gdcPanel .gdc-reset{margin-top:14px;width:100%;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit;cursor:pointer}
+body.gd-sidebar-open #gdcBtn{display:none}
 @media(max-width:900px){#gdcBtn{left:14px;bottom:calc(88px + env(safe-area-inset-bottom));width:40px;height:40px}#gdcPanel{left:14px;bottom:calc(136px + env(safe-area-inset-bottom));max-height:calc(100dvh - 170px)}}`;
   d.head.appendChild(style);
 
