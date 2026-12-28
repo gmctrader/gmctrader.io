@@ -122,10 +122,9 @@ html:root:not([data-theme="light"]) .hero h1 em{background-image:linear-gradient
 /* ---------- default background: blue planet (bg-planet.webp); a custom gd_bg_image still overrides it ---------- */
 #gdReactor{background:#000!important;opacity:1!important}
 #gdReactor :is(.gdr,.gdr-stars,.gdr-floor),#gdReactor .gdr-photo::after{display:none!important}
-#gdReactor .gdr-photo{background:#000 url(bg-planet.webp) center/auto 118% no-repeat;opacity:1!important}
-@media (max-width:760px){#gdReactor .gdr-photo{background-size:100% auto;background-position:center 42%}}
+#gdReactor .gdr-photo{background:#000 url(bg-alpine.webp) center 48%/cover no-repeat;opacity:1!important}
+@media (orientation:portrait){#gdReactor .gdr-photo{background-position:center}}
 #gdReactor .gdr-photo[style*="url"]{background-size:cover;background-position:center}
 
-/* Workspace performance: no live blur over moving backgrounds. */
-#appShell#appShell#appShell *,#appShell#appShell#appShell *::before,#appShell#appShell#appShell *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root:not([data-theme="light"]) #appShell#appShell .card{background:rgba(14,16,15,.92)!important}
+/* Readability veil over the background picture. */
+#gdReactor::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(3,3,8,.26)}

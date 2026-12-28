@@ -28,7 +28,7 @@
   const sw = (id, on, label) => `<button type="button" class="switch${on ? ' on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${label}"></button>`;
   const seg = (key, opts, cur) => `<div class="ep-seg" data-key="${key}" role="group">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 
-  const bgHTML = () => `<div class="card ep-card"><h3>Background image</h3><p class="ep-sub">Use your own picture behind every page on this device. Shows in the dark theme.</p><div class="ep-file"><input type="file" id="epBg" accept="image/*" aria-label="Choose background image"><button type="button" class="btn btn-ghost" id="epBgReset">Restore moon surf</button></div></div>`;
+  const bgHTML = () => `<div class="card ep-card"><h3>Background image</h3><p class="ep-sub">Use your own picture behind every page on this device. Shows in the dark theme.</p><div class="ep-file"><input type="file" id="epBg" accept="image/*" aria-label="Choose background image"><button type="button" class="btn btn-ghost" id="epBgReset">Use default background</button></div></div>`;
   const toast = m => { if (typeof showToast === 'function') showToast(m); };
   function setBg(file) {
     const img = new Image(), url = URL.createObjectURL(file);
@@ -43,7 +43,7 @@
     img.src = url;
   }
   d.addEventListener('change', e => { if (e.target.id === 'epBg' && e.target.files[0]) setBg(e.target.files[0]); });
-  d.addEventListener('click', e => { if (e.target.id === 'epBgReset') { try { localStorage.removeItem('gd_bg_image'); } catch (x) {} dispatchEvent(new Event('gd:bg')); toast('Moon surf restored.'); } });
+  d.addEventListener('click', e => { if (e.target.id === 'epBgReset') { try { localStorage.removeItem('gd_bg_image'); } catch (x) {} dispatchEvent(new Event('gd:bg')); toast('Default background restored.'); } });
 
   function lockedHTML() {
     return `<div class="card ep-lock"><div class="ep-kicker">Elite portal</div><h2 style="justify-content:center">The Elite Portal is for <span class="accent">Elite</span> and up</h2>

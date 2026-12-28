@@ -1,17 +1,22 @@
 /* Ghost Discipline — colour packages and glass control for the workspace.
-   Each package: two main colours (a, b) and one finishing colour (f). The choice is saved on this device.
+   Each package: two main colours (a, b) and one finishing colour (f).
+   The default background picture is recoloured to match; a picture the user adds is left alone. The choice is saved on this device.
    The light theme is left as it is. */
 (() => {
   const d = document, root = d.documentElement, KEY = 'gd_colors';
   const PACKS = [
+    { id: 'aurora',   name: 'Aurora Pink',    a: '#f0559f', b: '#7a3fa8', f: '#ffd3e6', raw: true },
     { id: 'emerald',  name: 'Emerald Noir',   a: '#3ecf9b', b: '#1f7a5c', f: '#e9d3a0' },
     { id: 'gold',     name: 'Obsidian Gold',  a: '#d9b25a', b: '#8c6a2c', f: '#f6ead0' },
     { id: 'burgundy', name: 'Burgundy Rose',  a: '#d9778a', b: '#8a2f4b', f: '#f3d0ae' },
     { id: 'plum',     name: 'Royal Plum',     a: '#b191e8', b: '#6a3d93', f: '#efc3cf' },
     { id: 'graphite', name: 'Graphite Silver',a: '#cfd4db', b: '#6b727d', f: '#d9b98a' },
-    { id: 'copper',   name: 'Copper Forest',  a: '#d98b5b', b: '#2f6b55', f: '#f2dfc2' }
+    { id: 'copper',   name: 'Copper Forest',  a: '#d98b5b', b: '#2f6b55', f: '#f2dfc2' },
+    { id: 'gray',     name: 'Gray',           a: '#b4b8bd', b: '#666a70', f: '#e4e6e8', photo: 'grayscale(1)' },
+    { id: 'white',    name: 'White',          a: '#ffffff', b: '#c4c4c4', f: '#ffffff', photo: 'grayscale(1) brightness(1.35)' },
+    { id: 'black',    name: 'Black',          a: '#9a9a9a', b: '#3a3a3a', f: '#dcdcdc', photo: 'grayscale(1) brightness(.5) contrast(1.15)' }
   ];
-  const DEFAULTS = { pack: 'emerald', hue: 0, clear: 25, glass: false };
+  const DEFAULTS = { pack: 'aurora', hue: 0, clear: 45 };
   let S = Object.assign({}, DEFAULTS);
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -34,12 +39,13 @@
   function apply() {
     const p = PACKS.find(x => x.id === S.pack) || PACKS[0];
     const a = turn(p.a), b = turn(p.b), f = turn(p.f);
-    const dim = turn(p.b, .17), ink = turn(p.b, .07), bg = turn(p.b, .022, .3), surface = turn(p.b, .075, Math.min(hsl(p.b)[1], .28));
-    const glass = !!S.glass;
+    const dim = turn(p.b, .17), ink = turn(p.b, .07), bg = turn(p.b, .022, Math.min(hsl(p.b)[1], .3)), surface = turn(p.b, .075, Math.min(hsl(p.b)[1], .28));
     const vars = {
       '--gdc-a': css(a), '--gdc-b': css(b), '--gdc-f': css(f), '--gdc-rgb': a.join(','), '--gdc-rgb-b': b.join(','),
       '--gdc-bg': css(bg), '--gdc-surface': surface.join(','),
-      '--gdc-alpha': String(glass ? .05 : +(.96 - .8 * S.clear / 100).toFixed(2)),
+      '--gdc-alpha': String(+(.6 - .54 * S.clear / 100).toFixed(2)),
+      '--gdc-veil': p.id === 'white' ? '255,255,255' : surface.join(','),
+      '--gdc-photo': p.photo || 'none', '--gdc-tint': p.raw && !Number(S.hue) || p.photo ? 'transparent' : css(a),
       '--bronze-bright': css(a), '--bronze': css(b), '--bronze-dim': css(dim), '--bronze-ink': css(ink),
       '--mint': css(a), '--mint-deep': css(b), '--teal': css(a), '--teal-dim': css(dim), '--teal-ink': css(ink),
       '--neon-cyan': css(a), '--neon-purple': css(f), '--violet': css(f), '--equity-accent': css(a), '--accent-2': css(f),
@@ -51,34 +57,45 @@
       if (light) root.style.removeProperty(k);
       else if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v, 'important');
     }
-    if (light) { root.removeAttribute('data-gdc'); root.removeAttribute('data-gdc-glass'); }
-    else { root.setAttribute('data-gdc', p.id); root.toggleAttribute('data-gdc-glass', glass); }
+    if (light) { root.removeAttribute('data-gdc'); }
+    else { root.setAttribute('data-gdc', p.id); }
     window.GD_PAL = light ? null : { a, b: turn(p.f, .55) };
   }
 
   const R = 'html[data-gdc]';
   const H = R + ':not(#_a):not(#_b):not(#_c)'; // stronger, to beat the nav's own !important rules
+  const PANELS = '.card,.hero-stat,.auth-card,.eq-stat,.rc-stat,.eq-dark-card,.package-card,.pf-archive-card,.gd-load-data-card,.gate-card,.journey-rank-panel,.empty-state,.team-card-row,.pe-card,.remember-box,.watch-custom-box,.sig-card,.provider-card,.sig-console-card,.sig-result-card,.prompt-card,.settings-pane,.composer,.overview-filter-menu,.market-watch-config,.market-watch-group';
   const style = d.createElement('style');
   style.textContent = `
 ${R}, ${R} body{background-color:var(--gdc-bg)!important}
 ${R} body{background-image:none!important}
+${R} body::before{display:none!important}
 ${R} #gdReactor{background:var(--gdc-bg)!important}
-${R} #gdReactor:not(:has(.gdr-photo[style*="url"]))::after{content:"";position:absolute;inset:0;background:var(--gdc-a);mix-blend-mode:color}
-${R}${R.slice(4)} #appShell#appShell :is(.card,.hero-stat,.auth-card){background:linear-gradient(150deg,rgba(var(--gdc-rgb),.07),transparent 45%),rgba(var(--gdc-surface),var(--gdc-alpha))!important;border-color:rgba(var(--gdc-rgb),.22)!important}
+${R} #gdReactor .gdr-photo:not([style*="url"]){filter:var(--gdc-photo)}
+${R} #gdReactor:not(:has(.gdr-photo[style*="url"]))::after{content:"";position:absolute;inset:0;z-index:2;background:var(--gdc-tint);mix-blend-mode:color}
+/* Every panel is glass. */
+${H} :is(${PANELS}){background:linear-gradient(150deg,rgba(var(--gdc-rgb),.1),transparent 50%),rgba(var(--gdc-veil),var(--gdc-alpha))!important;border:1px solid rgba(255,255,255,.2)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important;backdrop-filter:blur(18px) saturate(150%)!important;box-shadow:inset 0 1px rgba(255,255,255,.24),0 24px 60px -34px #000!important}
+${H}[data-gdc=white]{--gdc-alpha:.1!important}
+${H} #appShell#appShell .equity-wrap{background:rgba(var(--gdc-surface),.45)!important;border:1px solid rgba(255,255,255,.16)!important}
+/* A held animation on the page wrapper would stop panels blurring the picture. */
+${H} #appShell .view.active{animation-fill-mode:backwards!important}
+/* 3D layering stops the blur from reaching the picture. */
+${H} #appShell :is(.main,.view,.card,.hero-stat){transform-style:flat!important}
+/* Brighter small print so it stays readable over the picture. */
+${R} #appShell :is(.hero-label,.hero-sub,.page-sub,.equity-sub){color:rgba(255,255,255,.8)!important}
+${R} #appShell :is(.card,.hero-stat){text-shadow:0 1px 3px rgba(0,0,0,.6)}
 ${R} :is(.modal,.desktop-nav-menu){background:rgba(var(--gdc-surface),.96)!important}
 ${R}[data-gdc-glass] #appShell#appShell#appShell :is(.card,.hero-stat){-webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px rgba(255,255,255,.28),0 24px 60px -34px #000!important}
 ${R} .gdl-item.on svg{color:var(--gdc-a)!important;filter:none}
 ${R} :is(.gdl-log,.scife-fab){background:linear-gradient(135deg,var(--gdc-f),var(--gdc-a) 55%,var(--gdc-b))!important;color:#0b0d0c!important}
 /* Navigation: desktop capsule, its tray and "More" sheet, phone top and bottom bars, side drawer. */
-${H}{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.24),rgba(var(--gdc-rgb-b),.16) 55%,rgba(var(--gdc-rgb-b),.26)),rgba(var(--gdc-surface),.84)}
-${H}:not([data-gdc-glass]) .tab-bar{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.24),rgba(var(--gdc-rgb-b),.2)),rgba(var(--gdc-surface),.95)}
-${H}[data-gdc-glass]{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.2),rgba(var(--gdc-rgb-b),.1) 55%,rgba(var(--gdc-rgb-b),.2)),rgba(var(--gdc-surface),.4)}
+${H}{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.22),rgba(var(--gdc-rgb-b),.12) 55%,rgba(var(--gdc-rgb-b),.22)),rgba(var(--gdc-surface),.42)}
 ${H} #gdlNav#gdlNav :is(#gdlGlass,#gdlTray),${H} #gdlSheet#gdlSheet,
 ${H}.gdl-on #desktopNav#desktopNav .desktop-nav-brand,
 ${H}:not(.gdl-on) #desktopNav#desktopNav,
 ${H} :is(.mobile-topbar,.tab-bar),
 ${H} #appShell#appShell>.sidebar,
-${H} .plan-badge,${H} .plan-badge-mobile{background:var(--gdc-nav)!important;border-color:rgba(var(--gdc-rgb),.34)!important}
+${H} .plan-badge,${H} .plan-badge-mobile{background:var(--gdc-nav)!important;border-color:rgba(var(--gdc-rgb),.34)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important}
 ${H} #gdlNav#gdlNav #gdlLens{background:radial-gradient(130% 100% at 28% 0%,rgba(255,255,255,.24),rgba(var(--gdc-rgb),.18) 55%),rgba(var(--gdc-rgb),.16)!important;border-color:rgba(var(--gdc-rgb),.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 22px -12px rgba(0,0,0,.7),0 0 16px -6px rgba(var(--gdc-rgb),.6)!important}
 ${H} #gdlNav#gdlNav .gdl-item.on svg,${H} :is(#gdlNav,#gdlSheet) :is(.gdl-chip,.gdl-row).on :is(svg,.gdl-ico){color:var(--gdc-a)!important;filter:none}
 ${H} :is(#gdlNav,#gdlSheet) :is(.gdl-chip,.gdl-row).on{background:rgba(var(--gdc-rgb),.2)!important;box-shadow:inset 0 0 0 1px rgba(var(--gdc-rgb),.42)!important}
@@ -96,7 +113,7 @@ ${H} :is(.tab-btn,.side-navbtn).active svg{color:var(--gdc-a)!important}
 #gdcPanel .gdc-pack span{display:block}
 #gdcPanel label{display:block;margin-top:14px}
 #gdcPanel input[type=range]{width:100%;accent-color:var(--gdc-a,#3ecf9b)}
-#gdcPanel .gdc-check{display:flex;gap:8px;align-items:center;cursor:pointer}
+#gdcPanel input[type=file]{display:block;width:100%;margin-top:6px;font-size:11px}
 #gdcPanel .gdc-reset{margin-top:14px;width:100%;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit;cursor:pointer}
 body.gd-sidebar-open #gdcBtn{display:none}
 @media(max-width:900px){#gdcBtn{left:14px;bottom:calc(88px + env(safe-area-inset-bottom));width:40px;height:40px}#gdcPanel{left:14px;bottom:calc(136px + env(safe-area-inset-bottom));max-height:calc(100dvh - 170px)}}`;
@@ -111,15 +128,14 @@ body.gd-sidebar-open #gdcBtn{display:none}
     PACKS.map(p => `<button type="button" class="gdc-pack" data-pack="${p.id}"><i style="background:${p.a}"></i><i style="background:${p.b}"></i><i style="background:${p.f}"></i><span>${p.name}</span></button>`).join('') +
     '</div><label>Fine-tune colour<input type="range" data-k="hue" min="-180" max="180" step="5"></label>' +
     '<label>Glass clearness<input type="range" data-k="clear" min="0" max="100" step="5"></label>' +
-    '<label class="gdc-check"><input type="checkbox" data-k="glass">Full glass</label>' +
-    '<button type="button" class="gdc-reset">Reset</button>';
+    '<label>Your own background<input type="file" accept="image/*" data-bg></label>' +
+    '<button type="button" class="gdc-reset" data-bg-reset>Use default background</button>' +
+    '<button type="button" class="gdc-reset" data-reset>Reset colours</button>';
 
   function sync() {
     panel.querySelectorAll('.gdc-pack').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.pack === S.pack)));
     panel.querySelector('[data-k=hue]').value = S.hue;
     panel.querySelector('[data-k=clear]').value = S.clear;
-    panel.querySelector('[data-k=clear]').disabled = !!S.glass;
-    panel.querySelector('[data-k=glass]').checked = !!S.glass;
   }
   const update = () => { save(); apply(); sync(); };
   const open = show => { panel.hidden = !show; btn.setAttribute('aria-expanded', String(show)); };
@@ -127,11 +143,27 @@ body.gd-sidebar-open #gdcBtn{display:none}
   panel.addEventListener('click', e => {
     const pick = e.target.closest('.gdc-pack');
     if (pick) { S.pack = pick.dataset.pack; S.hue = 0; update(); }
-    if (e.target.closest('.gdc-reset')) { S = Object.assign({}, DEFAULTS); update(); }
+    if (e.target.closest('[data-bg-reset]')) { try { localStorage.removeItem('gd_bg_image'); } catch (x) {} dispatchEvent(new Event('gd:bg')); }
+    if (e.target.closest('[data-reset]')) { S = Object.assign({}, DEFAULTS); update(); }
   });
   panel.addEventListener('input', e => {
     const k = e.target.dataset.k; if (!k) return;
-    S[k] = k === 'glass' ? e.target.checked : Number(e.target.value); update();
+    S[k] = Number(e.target.value); update();
+  });
+  // Own picture: shrunk and kept on this device, under the same key the Elite Portal uses.
+  panel.addEventListener('change', e => {
+    const file = e.target.matches('[data-bg]') && e.target.files[0]; if (!file) return;
+    const say = m => { if (typeof showToast === 'function') showToast(m); };
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onerror = () => { URL.revokeObjectURL(url); say('That file could not be read as an image.'); };
+    img.onload = () => {
+      const k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = d.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      try { localStorage.setItem('gd_bg_image', c.toDataURL('image/jpeg', .8)); dispatchEvent(new Event('gd:bg')); say('Background updated.'); }
+      catch (x) { say('Not enough browser storage. Try a smaller image.'); }
+    };
+    img.src = url; e.target.value = '';
   });
   d.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
   d.addEventListener('pointerdown', e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) open(false); });
