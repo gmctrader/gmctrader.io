@@ -14,7 +14,7 @@
  *    never linger and serve stale code.
  */
 
-const CACHE_VERSION = 'gd-shell-v65';
+const CACHE_VERSION = 'gd-shell-v66';
 const APP_SHELL = [
   './index.html',
   './app.html',
@@ -54,10 +54,12 @@ const APP_SHELL = [
   './scife.html',
   './manifest.json',
   './scife-manifest.json',
-  './ghost-discipline-icon-v3.png',
-  './ghost-discipline-logo-v2.png',
-  './ghost-discipline-logo-sm.png',
-  './ghost-discipline-share-v2.png',
+  './ghost-discipline-icon-v4.png',
+  './ghost-discipline-icon-maskable-v4.png',
+  './favicon-v4.png',
+  './ghost-discipline-logo-v3.png',
+  './ghost-discipline-logo-sm-v3.png',
+  './ghost-discipline-share-v3.png',
   './preview-daily-brief.svg',
   './preview-trade-journal.svg',
   './preview-analytics.svg',
