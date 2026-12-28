@@ -1,5 +1,5 @@
 #property strict
-#property version   "1.100"
+#property version   "1.110"
 #property description "Sync MT5 deal history and account snapshots to Ghost Discipline"
 
 input string PairingCode = ""; // One-time code from Ghost Discipline > MT5 Auto Sync
@@ -15,7 +15,7 @@ int lastStatus = 0;
 
 string JsonEscape(string value) {
    StringReplace(value, "\\", "\\\\"); StringReplace(value, "\"", "\\\"");
-   StringReplace(value, "\r", " "); StringReplace(value, "\n", " ");
+   StringReplace(value, "\r", " "); StringReplace(value, "\n", " "); StringReplace(value, "\t", " ");
    return value;
 }
 
@@ -45,7 +45,10 @@ string Post(string action, string payload, string bearer) {
    if(bearer!="") headers += "Authorization: Bearer " + bearer + "\r\n";
    int status=WebRequest("POST", SyncEndpoint, headers, 10000, data, result, resultHeaders);
    lastStatus=status;
-   if(status<200 || status>=300) { Print("Ghost Discipline sync HTTP ",status," — add the endpoint to MT5 WebRequest allow-list and check Experts log."); return ""; }
+   if(status<200 || status>=300) {
+      if(status==-1) Print("Ghost Discipline sync could not connect (MT5 error ",GetLastError(),"). Check that ",SyncEndpoint," is allowed under Tools > Options > Expert Advisors.");
+      else Print("Ghost Discipline sync HTTP ",status,": ",CharArrayToString(result,0,WHOLE_ARRAY,CP_UTF8));
+      return ""; }
    return CharArrayToString(result,0,WHOLE_ARRAY,CP_UTF8);
 }
 
@@ -108,13 +111,13 @@ void SyncHistory() {
       for(int k=total-1;k>=start;k--) running-=BalanceEffect(HistoryDealGetTicket(k));
       for(int j=start;j<end;j++) { ulong ticket=HistoryDealGetTicket(j); if(ticket==0) continue; running+=BalanceEffect(ticket); if(deals!="") deals+=","; deals+=DealJson(ticket,running); groupLast=(long)ticket; }
       if(deals!="") {
-         string body="{\"action\":\"sync\",\"login\":\""+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"\",\"server\":\""+JsonEscape(AccountInfoString(ACCOUNT_SERVER))+"\",\"deals\":["+deals+"],\"snapshot\":{\"time\":"+(string)TimeGMT()+",\"balance\":"+DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE),2)+",\"equity\":"+DoubleToString(AccountInfoDouble(ACCOUNT_EQUITY),2)+",\"margin\":"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN),2)+",\"free_margin\":"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN_FREE),2)+"}}";
+         string body="{\"action\":\"sync\",\"login\":\""+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"\",\"server\":\""+JsonEscape(AccountInfoString(ACCOUNT_SERVER))+"\",\"deals\":["+deals+"],\"snapshot\":{\"time\":"+(string)(long)TimeGMT()+",\"balance\":"+DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE),2)+",\"equity\":"+DoubleToString(AccountInfoDouble(ACCOUNT_EQUITY),2)+",\"margin\":"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN),2)+",\"free_margin\":"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN_FREE),2)+"}}";
          if(Post("sync",body,deviceToken)!="") { lastTicket=groupLast; sent=end-start; }
          else ForgetRejectedToken();
       }
    }
    if(deviceToken!="" && sent==0 && start>=total) {
-      string body="{\"action\":\"sync\",\"login\":\""+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"\",\"server\":\""+JsonEscape(AccountInfoString(ACCOUNT_SERVER))+"\",\"deals\":[],\"snapshot\":{\"time\":"+(string)TimeGMT()+",\"balance\":"+DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE),2)+",\"equity\":"+DoubleToString(AccountInfoDouble(ACCOUNT_EQUITY),2)+",\"margin\":"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN),2)+",\"free_margin\":"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN_FREE),2)+"}}";
+      string body="{\"action\":\"sync\",\"login\":\""+(string)AccountInfoInteger(ACCOUNT_LOGIN)+"\",\"server\":\""+JsonEscape(AccountInfoString(ACCOUNT_SERVER))+"\",\"deals\":[],\"snapshot\":{\"time\":"+(string)(long)TimeGMT()+",\"balance\":"+DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE),2)+",\"equity\":"+DoubleToString(AccountInfoDouble(ACCOUNT_EQUITY),2)+",\"margin\":"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN),2)+",\"free_margin\":"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN_FREE),2)+"}}";
       if(Post("sync",body,deviceToken)=="") ForgetRejectedToken();
    }
    syncBusy=false;
