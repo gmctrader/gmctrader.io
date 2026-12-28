@@ -10460,6 +10460,7 @@ function renderPropFirmPayouts(){
   const allAccounts = (state.propFirms||[]).filter(pf=>pf.startingBalance);
   if(allAccounts.length===0){
     body.innerHTML = `<div class="card"><div class="empty-state"><span class="glyph"></span>No configured challenges yet — set one up in Prop Firm Compliance and it'll appear here for comparison and payout projection.</div></div>`;
+    body.insertAdjacentHTML('beforeend', pfPayoutLogHtml());
     return;
   }
   const accounts = allAccounts.filter(pf=>!isViolatedPropFirm(pf));
@@ -10549,48 +10550,62 @@ function renderPropFirmPayouts(){
   `;
   body.insertAdjacentHTML('beforeend', pfPayoutLogHtml());
 }
-// Payout log: every withdrawal logged against a funded account. Totals feed the
-// funded "Payout Progress" bar (profit earned since the last withdrawal).
+// Withdrawal log for personal and funded prop accounts, each with an optional certificate.
+function wdOwner(id){ return id==='personal' ? {list:(state.psychology.withdrawals=state.psychology.withdrawals||[])} : (pf=>pf&&{pf,list:(pf.payouts=pf.payouts||[])})(getPropFirm(id)); }
 function pfPayoutLogHtml(){
   const funded = (state.propFirms||[]).filter(pf=>pf.startingBalance && pf.phase==='funded' && !isViolatedPropFirm(pf));
-  const rows = [];
+  const rows = (state.psychology.withdrawals||[]).map(x=>({pf:null,x}));
   (state.propFirms||[]).forEach(pf=>(pf.payouts||[]).forEach(x=>rows.push({pf,x})));
   rows.sort((a,b)=>b.x.date.localeCompare(a.x.date));
-  const form = funded.length ? `
+  const body = rows.map(({pf,x})=>{
+    const id = pf?pf.id:'personal', sym = pf?pfCurSym(pf):reviewSymFor(state.rules.currency||'USD'), split = pf && pf.funded && pf.funded.profitSplitPct;
+    const cert = (x.certPath?`<button class="btn btn-ghost btn-sm" onclick="viewWdCert('${id}','${x.id}')">View</button> `:'')
+      + `<label class="btn btn-ghost btn-sm">${x.certPath?'Replace':'Attach'}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden onchange="attachWdCert('${id}','${x.id}',this.files[0])"></label>`;
+    return `<tr><td>${escapeHtml(x.date)}</td><td>${pf?'Prop':'Personal'}</td><td>${pf?escapeHtml(pf.firmName||'Unnamed account'):'Personal account'}</td><td>${sym}${Number(x.amount).toFixed(2)}</td><td>${split?sym+(x.amount*split/100).toFixed(2):'—'}</td><td>${escapeHtml(x.note||'')}</td><td>${cert}</td><td><button class="btn btn-ghost btn-sm" onclick="deletePfPayout('${id}','${x.id}')">Delete</button></td></tr>`;
+  }).join('');
+  const table = rows.length ? `<div class="lead-table-wrap" style="margin-top:14px;"><table class="lead-table"><thead><tr><th>Date</th><th>Type</th><th>Account</th><th>Withdrawn</th><th>Your share</th><th>Note</th><th>Certificate</th><th></th></tr></thead><tbody>${body}</tbody></table></div>` : '<div class="empty-state" style="margin-top:14px;">No withdrawals logged yet.</div>';
+  return `<div class="card tilt" style="margin-top:16px;"><h2>Withdrawal <span class="accent">Log</span></h2>
     <div class="row3">
-      <div class="field"><label>Funded account</label><select id="pp_account">${funded.map(pf=>`<option value="${pf.id}">${escapeHtml(pf.firmName||'Unnamed account')}</option>`).join('')}</select></div>
+      <div class="field"><label>Account</label><select id="pp_account"><option value="personal">Personal account</option>${funded.map(pf=>`<option value="${pf.id}">Prop: ${escapeHtml(pf.firmName||'Unnamed account')}</option>`).join('')}</select></div>
       <div class="field"><label>Date</label><input type="date" id="pp_date" value="${todayStr()}" max="${todayStr()}"></div>
-      <div class="field"><label>Amount withdrawn</label><input type="number" id="pp_amount" min="0" step="any" placeholder="profit taken from the account"></div>
+      <div class="field"><label>Amount withdrawn</label><input type="number" id="pp_amount" min="0" step="any"></div>
     </div>
-    <div class="field"><label>Note <span class="hint-inline">optional</span></label><input type="text" id="pp_note" placeholder="e.g. first payout, bi-weekly"></div>
-    <button class="btn btn-primary" onclick="logPfPayout()">Log Payout</button>`
-    : `<div class="hint">Payouts are logged against funded accounts. Move an account to Funded in Prop Firm to start logging.</div>`;
-  const table = rows.length ? `<div class="lead-table-wrap" style="margin-top:14px;"><table class="lead-table">
-      <thead><tr><th>Date</th><th>Account</th><th>Withdrawn</th><th>Your share</th><th>Note</th><th></th></tr></thead>
-      <tbody>${rows.map(({pf,x})=>{ const sym = pfCurSym(pf), split = pf.funded && pf.funded.profitSplitPct;
-        return `<tr><td>${escapeHtml(x.date)}</td><td> ${escapeHtml(pf.firmName||'Unnamed account')}</td><td>${sym}${Number(x.amount).toFixed(2)}</td><td>${split?sym+(x.amount*split/100).toFixed(2)+' ('+split+'%)':'—'}</td><td>${escapeHtml(x.note||'')}</td><td><button class="btn btn-sm btn-ghost" onclick="deletePfPayout('${pf.id}','${x.id}')" title="Delete">✕</button></td></tr>`; }).join('')}</tbody>
-    </table></div>` : `<div class="empty-state" style="margin-top:14px;"><span class="glyph"></span>No payouts logged yet.</div>`;
-  return `<div class="card tilt" style="margin-top:16px;"><h2>Payout <span class="accent">Log</span></h2>
-    <div class="hint" style="margin:-4px 0 12px;">Log the profit you withdraw each time. It comes off the funded Payout Progress bar, so the bar always shows profit earned since your last withdrawal.</div>${form}${table}</div>`;
+    <div class="field"><label>Note <span class="hint-inline">optional</span></label><input type="text" id="pp_note"></div>
+    <button class="btn btn-primary" onclick="logPfPayout()">Log withdrawal</button>${table}</div>`;
 }
 async function logPfPayout(){
   const g = id=>document.getElementById(id);
-  const pf = getPropFirm(g('pp_account').value);
+  const owner = wdOwner(g('pp_account').value);
   const amount = parseFloat(g('pp_amount').value), date = g('pp_date').value;
-  if(!pf){ showToast('Pick a funded account'); return; }
-  if(!date || date>todayStr()){ showToast('Enter a payout date of today or earlier'); return; }
-  if(!(amount>0)){ showToast('Enter a payout amount above zero'); return; }
-  const m = computePropFirmMetrics(pf);
-  if(m && amount>m.profitAvailable && !confirm(`That is more than the ${pfCurSym(pf)}${m.profitAvailable.toFixed(2)} of profit currently logged on this account. Log it anyway?`)) return;
-  (pf.payouts = pf.payouts || []).push({ id:'pay_'+Date.now(), date, amount:+amount.toFixed(2), note:g('pp_note').value.trim() });
+  if(!owner){ showToast('Pick an account'); return; }
+  if(!date || date>todayStr()){ showToast('Enter a date of today or earlier'); return; }
+  if(!(amount>0)){ showToast('Enter an amount above zero'); return; }
+  const m = owner.pf && computePropFirmMetrics(owner.pf);
+  if(m && amount>m.profitAvailable && !confirm(`That is more than the ${pfCurSym(owner.pf)}${m.profitAvailable.toFixed(2)} of profit logged on this account. Log it anyway?`)) return;
+  owner.list.push({ id:'pay_'+Date.now(), date, amount:+amount.toFixed(2), note:g('pp_note').value.trim() });
   await saveState(); renderPropFirmPayouts(); renderPropFirmCompliance();
-  showToast('Payout logged');
+  showToast('Withdrawal logged');
 }
-async function deletePfPayout(pfId, id){
-  const pf = getPropFirm(pfId); if(!pf || !confirm('Delete this payout from the log?')) return;
-  pf.payouts = (pf.payouts||[]).filter(x=>x.id!==id);
+async function deletePfPayout(accountId, id){
+  const owner = wdOwner(accountId); if(!owner || !confirm('Delete this withdrawal from the log?')) return;
+  const i = owner.list.findIndex(x=>x.id===id); if(i>=0) owner.list.splice(i,1);
   await saveState(); renderPropFirmPayouts(); renderPropFirmCompliance();
-  showToast('Payout removed');
+  showToast('Withdrawal removed');
+}
+async function attachWdCert(accountId, id, file){
+  const row = wdOwner(accountId)?.list.find(x=>x.id===id); if(!row || !file || !currentUser) return;
+  if(file.size>8388608){ showToast('Certificate must be under 8 MB'); return; }
+  const path = `${currentUser.id}/cert-${Date.now()}.${file.type==='application/pdf'?'pdf':file.type.split('/')[1]}`;
+  const up = await sb.storage.from(TRADE_SCREENSHOT_BUCKET).upload(path, file, { contentType:file.type });
+  if(up.error){ showToast('Upload failed: '+up.error.message); return; }
+  row.certPath = path; await saveState(); renderPropFirmPayouts(); showToast('Certificate attached');
+}
+async function viewWdCert(accountId, id){
+  const row = wdOwner(accountId)?.list.find(x=>x.id===id); if(!row) return;
+  const tab = window.open('', '_blank');
+  const { data, error } = await sb.storage.from(TRADE_SCREENSHOT_BUCKET).createSignedUrl(row.certPath, 300);
+  if(error){ tab?.close(); showToast('Could not open certificate'); return; }
+  if(tab) tab.location = data.signedUrl; else location.href = data.signedUrl;
 }
 
 function renderSessionForm(){
@@ -17718,7 +17733,7 @@ html:not([data-theme="light"]) .card{background-color:transparent!important}
 </style>
 <script src="gd-trade-import.js?v=51" defer></script>
 <link rel="stylesheet" href="gd-mt5-sync.css?v=2">
-<script src="gd-mt5-sync.js?v=4" defer></script>
+<script src="gd-mt5-sync.js?v=5" defer></script>
 <script src="gd-order-scans.js" defer></script>
 <script src="gd-fullscreen.js" defer></script>
 <script src="gd-liquid-nav.js" defer></script>

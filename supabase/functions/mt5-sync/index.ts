@@ -47,7 +47,7 @@ Deno.serve(async req => {
       if (!account || !['pro', 'elite', 'premium'].includes(String(account.tier).toLowerCase()) || (account.paid_until && new Date(account.paid_until).getTime() < Date.now())) return reply({ error: 'MT5 Auto Sync requires active Pro, Elite or Premium access.' }, 403);
       if (safeText(body.login, 32) !== connection.account_login || safeText(body.server, 120) !== connection.server) return reply({ error: 'The terminal account does not match this connection.' }, 403);
       const deals = Array.isArray(body.deals) ? body.deals.slice(0, 250) : [];
-      const rows = deals.map((d: Record<string, unknown>) => ({ connection_id: connection.id, deal_ticket: Math.trunc(numeric(d.ticket)), position_id: Math.trunc(numeric(d.position_id)), deal_time: new Date(numeric(d.time) * 1000).toISOString(), deal_type: safeText(d.type, 30), deal_entry: safeText(d.entry, 30), symbol: safeText(d.symbol, 40), volume: numeric(d.volume), price: numeric(d.price), profit: numeric(d.profit), commission: numeric(d.commission), swap: numeric(d.swap), fee: numeric(d.fee), balance_after: d.balance_after == null ? null : numeric(d.balance_after), comment: safeText(d.comment, 240), raw: d }));
+      const rows = deals.map((d: Record<string, unknown>) => ({ connection_id: connection.id, deal_ticket: Math.trunc(numeric(d.ticket)), position_id: Math.trunc(numeric(d.position_id)), deal_time: new Date(numeric(d.time) * 1000).toISOString(), deal_type: safeText(d.type, 30), deal_entry: safeText(d.entry, 30), symbol: safeText(d.symbol, 40), volume: numeric(d.volume), price: numeric(d.price), sl: numeric(d.sl), tp: numeric(d.tp), profit: numeric(d.profit), commission: numeric(d.commission), swap: numeric(d.swap), fee: numeric(d.fee), balance_after: d.balance_after == null ? null : numeric(d.balance_after), comment: safeText(d.comment, 240), raw: d }));
       if (rows.some((r: { deal_ticket: number }) => !r.deal_ticket)) return reply({ error: 'A deal ticket is invalid.' }, 400);
       if (rows.length) {
         const { error } = await admin.from('mt5_deals').upsert(rows, { onConflict: 'connection_id,deal_ticket' });
@@ -75,7 +75,7 @@ Deno.serve(async req => {
       const ids = (connections || []).map(c => c.id);
       const offset = Math.max(0, Math.min(10000000, Math.trunc(numeric(body.offset))));
       const [dealResult, snapResult] = ids.length ? await Promise.all([
-        admin.from('mt5_deals').select('connection_id,deal_ticket,position_id,deal_time,deal_type,deal_entry,symbol,volume,price,profit,commission,swap,fee,balance_after,comment').in('connection_id', ids).order('deal_time', { ascending: false }).range(offset, offset + 499),
+        admin.from('mt5_deals').select('connection_id,deal_ticket,position_id,deal_time,deal_type,deal_entry,symbol,volume,price,sl,tp,profit,commission,swap,fee,balance_after,comment').in('connection_id', ids).order('deal_time', { ascending: false }).range(offset, offset + 499),
         admin.from('mt5_account_snapshots').select('connection_id,sampled_at,balance,equity,margin,free_margin').in('connection_id', ids).order('sampled_at', { ascending: false }).limit(100)
       ]) : [{ data: [] }, { data: [] }];
       const deals = dealResult.data || [];

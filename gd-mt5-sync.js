@@ -54,7 +54,8 @@
       const volume=a=>a.reduce((n,d)=>n+Number(d.volume||0),0);
       if(!opens.length||!closes.length||volume(closes)<volume(opens)-0.00001)continue;
       const avg=a=>+(a.reduce((n,d)=>n+Number(d.price||0)*Number(d.volume||0),0)/volume(a)).toFixed(5);
-      out.push({key,connection_id:opens[0].connection_id,ticket:String(opens[0].position_id),
+      const level=k=>Number([...opens,...closes].find(d=>Number(d[k])>0)?.[k])||null;
+      out.push({sl:level('sl'),tp:level('tp'),key,connection_id:opens[0].connection_id,ticket:String(opens[0].position_id),
         symbol:String(opens[0].symbol||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),
         direction:opens[0].deal_type==='BUY'?'buy':'sell',lot:+volume(opens).toFixed(2),entry:avg(opens),exit:avg(closes),
         closedAt:new Date(Math.max(...closes.map(d=>Date.parse(d.deal_time)))),
@@ -98,17 +99,49 @@
         ready.push({...p,account,net:+(p.net*rate).toFixed(2),currency});
       }
       const skipped=(noProfile?` ${noProfile} skipped: Prop Firm profile not found.`:'')+(noRate?` ${noRate} skipped: no exchange rate for the account currency.`:'')+(reversed?` ${reversed} reversed positions skipped; log those by hand.`:'');
-      if(!ready.length){message='No new closed trades to sync.'+skipped;return;}
-      if(!window.confirm(`Add ${ready.length} closed MT5 trade(s) to your portal?\n\nMT5 history has no stop loss or take profit, so each trade is flagged as missing SL/TP. This lowers your discipline score, and trades closed today reset your streak.`)){message='Sync cancelled. Nothing was added.';return;}
+      const cash=[];let held=0;
+      for(const d of mt5State.deals){
+        if(d.deal_type!=='BALANCE'||!(Number(d.profit)<0))continue;
+        const c=mt5State.connections.find(x=>x.id===d.connection_id),scope=c?.account_scope||'personal';
+        const account=scope.startsWith('prop:')?scope.slice(5):'personal',firm=account==='personal'?null:getPropFirm(account);
+        if(account!=='personal'&&firm?.phase!=='funded'){held++;continue;}
+        const currency=firm?.currency||personal,rate=!c?.currency||c.currency===currency?1:getCachedFxRate(c.currency,currency);
+        if(rate==null){held++;continue;}
+        const key=`mt5:${d.connection_id}:w${d.deal_ticket}`,date=todayStr(new Date(d.deal_time)),amount=+(Math.abs(d.profit)*rate).toFixed(2);
+        const list=(firm?firm.payouts:state.psychology.withdrawals)||[];
+        if(list.some(x=>x.mt5Key===key||(!x.mt5Key&&x.date===date&&Math.abs(x.amount-amount)<0.01)))continue;
+        cash.push({account,row:{id:'pay_'+key,date,amount,note:'Synced from MT5',mt5Key:key}});
+      }
+      const fills=out.map(p=>({p,t:state.trades.find(t=>t.mt5Key===p.key)})).filter(({p,t})=>t&&((!t.sl&&p.sl)||(!t.tp&&p.tp)));
+      const note=skipped+(held?` ${held} withdrawals skipped: prop account not funded, or no exchange rate.`:'');
+      if(!ready.length&&!cash.length&&!fills.length){message='Nothing new to sync.'+note;return;}
+      const counts={};ready.forEach(p=>{const n=p.account==='personal'?'Personal':'Prop: '+(getPropFirm(p.account)?.firmName||'Unnamed');counts[n]=(counts[n]||0)+1;});
+      const split=Object.entries(counts).map(([n,v])=>`${n}: ${v}`).join('\n');
+      const bare=ready.filter(p=>!p.sl||!p.tp).length;
+      if(!window.confirm(`Sync ${ready.length} trade(s), ${cash.length} withdrawal(s), and add missing SL/TP to ${fills.length} trade(s)?\n${split}\n\n${bare} new trade(s) have no SL or TP and will lower your discipline score.`)){message='Sync cancelled. Nothing was added.';return;}
+      for(const {account,row} of cash){
+        const owner=account==='personal'?state.psychology:getPropFirm(account),field=account==='personal'?'withdrawals':'payouts';
+        (owner[field]=owner[field]||[]).push(row);
+      }
+      let refreshToday=false;
+      for(const {p,t} of fills){
+        for(const [k,code] of [['sl','noSL'],['tp','noTP']]){
+          if(t[k]||!p[k])continue;
+          t[k]=p[k];
+          const i=(t.ruleViolations||[]).indexOf(code);
+          if(i>=0){t.ruleViolations.splice(i,1);t.ruleViolationLabels?.splice(i,1);}
+        }
+        if(t.date===todayStr())refreshToday=true;
+      }
       ready.sort((a,b)=>a.closedAt-b.closedAt);
       const dates=new Set();let today=false;
       ready.forEach((p,i)=>{
         const date=todayStr(p.closedAt),result=p.net<0?'loss':'win',amount=Math.abs(p.net),isToday=date===todayStr();
-        const missing=gdMissingLevelViolations(null,null);
-        const trade={id:Date.now()+i,date,time:p.closedAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),result,rr:null,notes:'Synced from MT5',
+        const missing=gdMissingLevelViolations(p.sl,p.tp);
+        const trade={id:Date.now()+i,date,time:p.closedAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),result,rr:p.sl&&p.tp&&p.entry!==p.sl?+(Math.abs(p.tp-p.entry)/Math.abs(p.entry-p.sl)).toFixed(2):null,notes:'Synced from MT5',
           lossAmount:result==='loss'?amount:0,winAmount:result==='win'?amount:0,trader:'me',strategy:null,strategyType:null,logics:[],mood:null,
           screenshotPath:null,screenshotUrl:null,tvLink:null,openChartOnCalendar:false,pair:p.symbol,direction:p.direction,entry:p.entry,exit:p.exit,
-          sl:null,tp:null,lot:p.lot,ticket:p.ticket,style:null,account:p.account,imported:true,mt5Key:p.key};
+          sl:p.sl,tp:p.tp,lot:p.lot,ticket:p.ticket,style:null,account:p.account,imported:true,mt5Key:p.key};
         const codes=[...missing.codes],labels=[...missing.labels];
         const flag=(code,label)=>{codes.push(code);labels.push(label);};
         const rules=state.rules||{};
@@ -127,10 +160,11 @@
         trade.ruleViolations=codes;trade.ruleViolationLabels=labels;
         state.trades.push(trade);
       });
-      if(today)archiveDisciplineDay(state.day.date,computeDisciplineScore());
+      fills.forEach(({t})=>dates.add(t.date));
+      if(today||refreshToday)archiveDisciplineDay(state.day.date,computeDisciplineScore());
       dates.forEach(date=>gdRescoreDate(date));
       await saveState();renderAll();
-      message=`Added ${ready.length} trade(s) to your portal.`+skipped;
+      message=`Added ${ready.length} trade(s) and ${cash.length} withdrawal(s); updated SL/TP on ${fills.length}.`+note;
       notify(message);
     }catch(error){message='Sync failed: '+error.message;}
     finally{
