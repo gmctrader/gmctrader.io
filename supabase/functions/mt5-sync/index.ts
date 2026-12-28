@@ -50,7 +50,7 @@ Deno.serve(async req => {
       const rows = deals.map((d: Record<string, unknown>) => ({ connection_id: connection.id, deal_ticket: Math.trunc(numeric(d.ticket)), position_id: Math.trunc(numeric(d.position_id)), deal_time: new Date(numeric(d.time) * 1000).toISOString(), deal_type: safeText(d.type, 30), deal_entry: safeText(d.entry, 30), symbol: safeText(d.symbol, 40), volume: numeric(d.volume), price: numeric(d.price), profit: numeric(d.profit), commission: numeric(d.commission), swap: numeric(d.swap), fee: numeric(d.fee), balance_after: d.balance_after == null ? null : numeric(d.balance_after), comment: safeText(d.comment, 240), raw: d }));
       if (rows.some((r: { deal_ticket: number }) => !r.deal_ticket)) return reply({ error: 'A deal ticket is invalid.' }, 400);
       if (rows.length) {
-        const { error } = await admin.from('mt5_deals').upsert(rows, { onConflict: 'connection_id,deal_ticket', ignoreDuplicates: true });
+        const { error } = await admin.from('mt5_deals').upsert(rows, { onConflict: 'connection_id,deal_ticket' });
         if (error) return reply({ error: 'History upload failed.' }, 500);
       }
       const snapshot = body.snapshot;
