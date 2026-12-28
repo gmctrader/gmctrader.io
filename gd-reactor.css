@@ -128,4 +128,4 @@ html:root:not([data-theme="light"]) .hero h1 em{background-image:linear-gradient
 
 /* Workspace performance: no live blur over moving backgrounds. */
 #appShell#appShell#appShell *,#appShell#appShell#appShell *::before,#appShell#appShell#appShell *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root:not([data-theme="light"]) #appShell#appShell .card{background:rgba(8,16,28,.92)!important}
+html:root:not([data-theme="light"]) #appShell#appShell .card{background:rgba(14,16,15,.92)!important}

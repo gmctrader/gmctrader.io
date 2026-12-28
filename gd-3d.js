@@ -36,7 +36,12 @@
   let scene = null, sctx = null, intro = null, ictx = null, hud = null;
   let introT = -1, morphT = -1, morphDone = true, growth = 1, slow = 0, quality = 1;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
-  const accent = () => ACCENTS[S.accent] || ACCENTS.teal;
+  const accent = () => {
+    // A workspace colour package (gd-colors.js) takes over both line colours.
+    const pal = window.GD_PAL;
+    INDIGO.splice(0, 3, ...(pal ? pal.b : [124, 140, 255]));
+    return pal ? pal.a : ACCENTS[S.accent] || ACCENTS.teal;
+  };
 
   /* ---------------- tunnel (shared by intro + tunnel style) ---------------- */
   const RINGS = 26, GAP = 130, DEPTH = RINGS * GAP;
