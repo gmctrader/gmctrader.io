@@ -9,8 +9,8 @@
   "background_color": "#050505",
   "theme_color": "#050505",
   "icons": [
-    { "src": "ghost-discipline-icon-v4.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "ghost-discipline-icon-maskable-v4.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "ghost-discipline-icon-v5.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ghost-discipline-icon-maskable-v5.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     {
@@ -18,7 +18,7 @@
       "short_name": "Terminal",
       "description": "Back to the trading terminal and journal",
       "url": "./workspace?signin=1",
-      "icons": [{ "src": "ghost-discipline-icon-v4.png", "sizes": "512x512", "type": "image/png" }]
+      "icons": [{ "src": "ghost-discipline-icon-v5.png", "sizes": "512x512", "type": "image/png" }]
     }
   ]
 }

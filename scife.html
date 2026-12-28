@@ -21,8 +21,8 @@
     document.documentElement.setAttribute('data-theme', GD_THEMES.indexOf(t)!==-1 ? t : 'slate');
   }catch(e){ document.documentElement.setAttribute('data-theme','slate'); }
 })();</script>
-<link rel="icon" type="image/png" href="favicon-v4.png">
-<link rel="apple-touch-icon" href="ghost-discipline-icon-v4.png">
+<link rel="icon" type="image/png" href="favicon-v5.png">
+<link rel="apple-touch-icon" href="ghost-discipline-icon-v5.png">
 <link rel="manifest" href="scife-manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,450;0,9..144,650;0,9..144,750&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -1449,7 +1449,7 @@ html.quick-mode .chat-wrap .scroll-latest{bottom:7px}
   <div class="boot-splash-inner">
     <div class="boot-emblem">
       <span class="halo"></span>
-      <div class="boot-emblem-plate"><img src="ghost-discipline-logo-sm-v3.png" alt=""></div>
+      <div class="boot-emblem-plate"><img src="ghost-discipline-logo-sm-v4.png" alt=""></div>
     </div>
     <div>
       <p class="boot-word">SciFe</p>
@@ -8258,7 +8258,17 @@ html[data-theme] body:has(#app){
 </style>
 <link rel="stylesheet" href="gd-cosmic-refinement.css?v=20261221.7">
 <script src="gd-cursor.js?v=20261221.2" defer></script>
-<link rel="stylesheet" href="gd-reactor.css?v=9">
+<link rel="stylesheet" href="gd-reactor.css?v=10">
 <script src="gd-reactor.js?v=5" defer></script>
+<style id="gd-logo-bare">
+/* logo sits directly on the page: no tile, ring or shadow behind it */
+html .brand img,html .nav .brand img{width:54px!important;height:32px!important;object-fit:contain!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+@media(max-width:390px){html .brand img,html .nav .brand img{width:42px!important;height:26px!important}}
+html .side-brand .mark,html .brand-dot,html .brand-badge,html .member-welcome-core,html #bootSplash .member-welcome-core,html #bootLoader .boot-emblem-plate,html[data-theme] .boot-emblem-plate{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html .member-welcome-core::after,html #bootSplash .member-welcome-core::after,html .boot-emblem-plate::after{display:none!important}
+html .member-welcome-core img,html .boot-emblem-plate img,html .brand-dot img,html .brand-badge img{width:100%!important;height:100%!important;object-fit:contain!important;border-radius:0!important}
+html .side-brand .mark img{border-radius:0!important;transform:scale(1.25)}
+html #bootSplash .boot-kicker::before{border:0!important;box-shadow:none!important;background-color:transparent!important}
+</style>
 </body>
 </html>

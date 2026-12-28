@@ -148,7 +148,7 @@ body.gd-sidebar-open #gdcBtn{display:none}
     '</div><label>Fine-tune colour<input type="range" data-k="hue" min="-180" max="180" step="5"></label>' +
     '<label>Glass clearness<input type="range" data-k="clear" min="0" max="100" step="5"></label>' +
     '<h3 class="gdc-h">Background</h3><div class="gdc-bgs">' +
-    BGS.map(b => `<button type="button" class="gdc-bg" data-pick="${b.id}" style="background-image:url(bg-${b.id}.webp)"><span>${b.name}</span></button>`).join('') +
+    BGS.map(b => `<button type="button" class="gdc-bg" data-pick="${b.id}" style="background-image:url(bg-${b.id}.webp?v=2)"><span>${b.name}</span></button>`).join('') +
     '</div><label data-own>Your own background<input type="file" accept="image/*" data-bg></label>' +
     '<p class="gdc-note" data-upsell>Uploading your own background is part of Elite and above.</p>' +
     '<button type="button" class="gdc-reset" data-reset>Reset colours</button>';

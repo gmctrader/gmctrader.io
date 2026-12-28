@@ -9,8 +9,8 @@
   "background_color": "#050505",
   "theme_color": "#050505",
   "icons": [
-    { "src": "ghost-discipline-icon-v4.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "ghost-discipline-icon-maskable-v4.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "ghost-discipline-icon-v5.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ghost-discipline-icon-maskable-v5.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
     {
@@ -18,35 +18,35 @@
       "short_name": "Journal",
       "description": "Jump straight to your trade journal",
       "url": "./workspace?signin=1&view=journal",
-      "icons": [{ "src": "ghost-discipline-icon-v4.png", "sizes": "512x512", "type": "image/png" }]
+      "icons": [{ "src": "ghost-discipline-icon-v5.png", "sizes": "512x512", "type": "image/png" }]
     },
     {
       "name": "Order Book",
       "short_name": "Orders",
       "description": "Open the order book",
       "url": "./workspace?signin=1&view=orders",
-      "icons": [{ "src": "ghost-discipline-icon-v4.png", "sizes": "512x512", "type": "image/png" }]
+      "icons": [{ "src": "ghost-discipline-icon-v5.png", "sizes": "512x512", "type": "image/png" }]
     },
     {
       "name": "Analytics",
       "short_name": "Analytics",
       "description": "Check your performance analytics",
       "url": "./workspace?signin=1&view=analytics",
-      "icons": [{ "src": "ghost-discipline-icon-v4.png", "sizes": "512x512", "type": "image/png" }]
+      "icons": [{ "src": "ghost-discipline-icon-v5.png", "sizes": "512x512", "type": "image/png" }]
     },
     {
       "name": "Team",
       "short_name": "Team",
       "description": "Weekly Desk Review with your trading partners",
       "url": "./workspace?signin=1&view=team",
-      "icons": [{ "src": "ghost-discipline-icon-v4.png", "sizes": "512x512", "type": "image/png" }]
+      "icons": [{ "src": "ghost-discipline-icon-v5.png", "sizes": "512x512", "type": "image/png" }]
     },
     {
       "name": "Voice Companion",
       "short_name": "SciFe",
       "description": "Talk through setups with SciFe",
       "url": "./scife.html",
-      "icons": [{ "src": "ghost-discipline-icon-v4.png", "sizes": "512x512", "type": "image/png" }]
+      "icons": [{ "src": "ghost-discipline-icon-v5.png", "sizes": "512x512", "type": "image/png" }]
     }
   ]
 }

@@ -22,7 +22,7 @@ css.textContent=`body.gd3d-art-layer{isolation:isolate}
 document.head.appendChild(css);
 document.body.classList.add('gd3d-art-layer');
 const layer=document.createElement('div');layer.className='gd3d';layer.setAttribute('aria-hidden','true');
-const items=[...landing,...app].map(([name,sel,side],i)=>{const el=document.createElement('figure'),img=new Image();img.alt='';img.loading=i<2?'eager':'lazy';img.decoding='async';img.src=base+name+'.webp';el.appendChild(img);layer.appendChild(el);return{el,sel,side,mid:0,index:i};});
+const items=[...landing,...app].map(([name,sel,side],i)=>{const el=document.createElement('figure'),img=new Image();img.alt='';img.loading=i<2?'eager':'lazy';img.decoding='async';img.src=base+name+'.webp?v=2';el.appendChild(img);layer.appendChild(el);return{el,sel,side,mid:0,index:i};});
 document.body.appendChild(layer);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const s={x:0,y:0,vx:0,vy:0,tx:0,ty:0};

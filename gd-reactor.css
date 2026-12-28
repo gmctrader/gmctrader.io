@@ -96,7 +96,7 @@ body:has(#appShell) #gdReactor{opacity:.62}
 @media (prefers-reduced-motion:reduce){.gdr i,.gdr b,#gdReactor .gdr-stars{animation:none}.gdr{transition:none}}
 
 /* moon surf */
-#gdReactor .gdr-photo{position:absolute;inset:0;background:url(moon-surf.jpg) center/cover no-repeat}
+#gdReactor .gdr-photo{position:absolute;inset:0;background:url(moon-surf.jpg?v=2) center/cover no-repeat}
 #gdReactor .gdr-photo::after{content:"";position:absolute;inset:0;background:rgba(1,5,13,.22)}
 body:has(#appShell) #gdReactor{opacity:1}
 body:has(#appShell) #gdReactor .gdr-photo::after{background:rgba(1,5,13,.5)}
@@ -122,10 +122,10 @@ html:root:not([data-theme="light"]) .hero h1 em{background-image:linear-gradient
 /* ---------- default background: blue planet (bg-planet.webp); a custom gd_bg_image still overrides it ---------- */
 #gdReactor{background:#000!important;opacity:1!important}
 #gdReactor :is(.gdr,.gdr-stars,.gdr-floor),#gdReactor .gdr-photo::after{display:none!important}
-#gdReactor .gdr-photo{background:#000 url(bg-alpine.webp) center 48%/cover no-repeat;opacity:1!important}
+#gdReactor .gdr-photo{background:#000 url(bg-alpine.webp?v=2) center 48%/cover no-repeat;opacity:1!important}
 @media (orientation:portrait){#gdReactor .gdr-photo{background-position:center}}
-#gdReactor[data-bg=orbit] .gdr-photo{background-image:url(bg-orbit.webp);background-position:center 52%}
-#gdReactor[data-bg=vortex] .gdr-photo{background-image:url(bg-vortex.webp);background-position:center}
+#gdReactor[data-bg=orbit] .gdr-photo{background-image:url(bg-orbit.webp?v=2);background-position:center 52%}
+#gdReactor[data-bg=vortex] .gdr-photo{background-image:url(bg-vortex.webp?v=2);background-position:center}
 @media (orientation:portrait){#gdReactor:is([data-bg=orbit],[data-bg=vortex]) .gdr-photo{background-position:center}}
 #gdReactor .gdr-photo[style*="url"]{background-size:cover;background-position:center}
 
