@@ -1,0 +1,32 @@
+GHOST DISCIPLINE MT5 AUTO SYNC — INSTALLATION
+
+Requirements
+- An active Ghost Discipline Pro, Elite or Premium account.
+- MetaTrader 5 desktop terminal. The terminal must stay open for ongoing sync.
+- The MT5 broker account must be logged in.
+
+1. Generate a pairing code
+Sign in to Ghost Discipline, open MT5 Auto Sync, then choose Generate pairing code. The code expires in 10 minutes and can be used once.
+
+2. Install the EA source
+Download GhostDisciplineMT5Sync.ex5. In MT5 choose File > Open Data Folder, open MQL5 > Experts and copy the compiled file into that folder. Return to MT5 and refresh Expert Advisors in Navigator. The .mq5 source is also available if you want to inspect or compile it yourself in MetaEditor (F4).
+
+3. Allow the sync endpoint
+In MT5 choose Tools > Options > Expert Advisors. Enable Allow WebRequest for listed URL and add:
+https://euvfoyxntkqxoydgpqjq.supabase.co
+
+4. Pair your account
+Open a chart and drag GhostDisciplineMT5Sync from Navigator onto it. Allow Algo Trading. In the Inputs tab, paste the code into PairingCode and confirm. The EA does not ask for your MT5 password. It stores a per-account device token in that terminal's MQL5 Files folder.
+
+5. Check the portal
+Return to MT5 Auto Sync. The account and first deals will appear as history is uploaded. The initial history scan is sent in batches and can take time on accounts with many years of activity. The EA checks about once a minute and sends balance, equity and margin snapshots. Choose Personal or a configured Prop Firm profile for the account.
+
+What is recorded
+MT5 deal ticket and position, broker server time, symbol, entry/exit type, volume, price, profit, commission, swap, fee and broker comment. Balance, equity, margin and free margin are snapshotted. Balance-type deals can cover deposits, withdrawals, credit, commissions, corrections and other broker adjustments; their exact labels depend on the deal type and broker comment.
+
+Security and troubleshooting
+- Never share a pairing code. It can only be used once and expires after 10 minutes.
+- Revoke a terminal from the MT5 Auto Sync page to disable its token.
+- If the Experts log reports WebRequest error 4014, add the endpoint above to MT5's allowed URL list.
+- Keep the terminal and EA running for ongoing updates. Historical deal history is fetched from the broker terminal using MT5's available account history.
+- The .ex5 file is precompiled for direct installation. The .mq5 file is source code for review or recompilation.

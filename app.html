@@ -3149,6 +3149,10 @@ setTimeout(function(){
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l5-4 5 4v11"/><path d="M15 21v-7l4-3v10"/></svg>
         Prop Firm
       </button>
+      <button class="side-navbtn" data-view="mt5sync">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.2-6 4.2 12 2.1-6H21"/><path d="M4 4h16v16H4z"/></svg>
+        MT5 Auto Sync <span class="mt5-plan-tag">PRO+</span>
+      </button>
       <button class="side-navbtn" data-view="proporders">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l2 4H7z"/><path d="M5 7h14l-1.2 12.2A2 2 0 0115.8 21H8.2a2 2 0 01-2-1.8z"/><path d="M12 10v6M9 13h6"/></svg>
         Prop Orders
@@ -4591,6 +4595,12 @@ setTimeout(function(){
       </div>
     </div>
 
+    <!-- MT5 AUTO SYNC -->
+    <div class="view" id="view-mt5sync">
+      <div class="topbar-row"><div><h2 class="page-title">MT5 Auto Sync</h2><div class="page-sub">Import account history, trade activity, funding movements and balance snapshots into a private account ledger.</div></div><span class="profile-plan-chip">Pro and above</span></div>
+      <div id="mt5SyncRoot" class="mt5-sync-root"><div class="card"><div class="empty-state">Loading MT5 connections…</div></div></div>
+    </div>
+
     <!-- PROFILE -->
     <div class="view" id="view-profile">
       <div class="topbar-row">
@@ -4619,9 +4629,9 @@ setTimeout(function(){
       
       <div class="package-grid">
           <article class="package-card"><span class="package-kicker">A considered start</span><h3>Free</h3><div class="package-price">R0 <small>forever</small></div><p>A useful workspace to build a consistent journaling habit.</p><ul><li>Journal, calendar, orders, risk rules and psychology</li><li>SciFe insights with your selected provider</li><li>5 signal scans/week and 3 image chats/day</li><li>Personalized onboarding</li></ul><button class="btn btn-ghost" onclick="showToast('You are on the Free package.')">Current foundation</button></article>
-        <article class="package-card package-featured"><span class="package-kicker">Most popular</span><h3>Pro</h3><div class="package-price">R699 <small>/ 30 days</small></div><p>The full individual toolkit for measuring and improving your process.</p><ul><li>Everything in Free</li><li>Analytics, playbook, backtest and strategy notes</li><li>Prop firm compliance, orders and payout tracking</li><li>No Free daily chat cap; 5 scans/week and 3 image chats/day</li></ul><button class="btn btn-primary" onclick="openPackageRequest('pro')">Choose Pro · R699</button></article>
-        <article class="package-card"><span class="package-kicker">For a trading desk</span><h3>Elite</h3><div class="package-price">R1,199 <small>/ 30 days</small></div><p>Everything in Pro, with team accountability and persistent SciFe memory.</p><ul><li>Team workspace with linked partners and weekly summaries</li><li>SciFe remembers up to 10 saved notes between sessions</li><li>Priority Telegram support</li><li>Portal Studio: custom themes, accent colours, typefaces, card styles and spacing</li><li>Cinematic 3D workspace with scene and depth controls</li><li>Session clock and desk tools reserved for Elite</li><li>Weekly desk review shared with linked partners</li></ul><button class="btn btn-ghost" onclick="openPackageRequest('elite')">Choose Elite</button></article>
-        <article class="package-card"><span class="package-kicker">Advanced analysis</span><h3>Premium</h3><div class="package-price">R1,999 <small>/ 30 days</small></div><p>Everything in Elite, plus deeper analysis and higher SciFe limits.</p><ul><li>Edge Lab: Monte Carlo and prop challenge analysis (20 closed trades required)</li><li>Stronger shared SciFe model and up to 30 saved notes</li><li>Unlimited weekly scans and image chats</li><li>Priority direct Telegram support</li><li>PipX Ledger access: AI-read news briefs, pair direction and prediction-vs-reality history (see Additional Features)</li></ul><button class="btn btn-ghost" onclick="openPackageRequest('premium')">Choose Premium</button></article>
+          <article class="package-card package-featured"><span class="package-kicker">Most popular</span><h3>Pro</h3><div class="package-price">R699 <small>/ 30 days</small></div><p>The full individual toolkit for measuring and improving your process.</p><ul><li>Everything in Free</li><li>Analytics, playbook, backtest and strategy notes</li><li>Prop firm compliance, orders and payout tracking</li><li>MT5 Auto Sync: full deal history, deposits, withdrawals and balance snapshots</li><li>No Free daily chat cap; 5 scans/week and 3 image chats/day</li></ul><button class="btn btn-primary" onclick="openPackageRequest('pro')">Choose Pro · R699</button></article>
+        <article class="package-card"><span class="package-kicker">For a trading desk</span><h3>Elite</h3><div class="package-price">R1,199 <small>/ 30 days</small></div><p>Everything in Pro, with team accountability and persistent SciFe memory.</p><ul><li>Everything in Pro, including MT5 Auto Sync</li><li>Team workspace with linked partners and weekly summaries</li><li>SciFe remembers up to 10 saved notes between sessions</li><li>Priority Telegram support</li><li>Portal Studio: custom themes, accent colours, typefaces, card styles and spacing</li><li>Cinematic 3D workspace with scene and depth controls</li><li>Session clock and desk tools reserved for Elite</li><li>Weekly desk review shared with linked partners</li></ul><button class="btn btn-ghost" onclick="openPackageRequest('elite')">Choose Elite</button></article>
+        <article class="package-card"><span class="package-kicker">Advanced analysis</span><h3>Premium</h3><div class="package-price">R1,999 <small>/ 30 days</small></div><p>Everything in Elite, plus deeper analysis and higher SciFe limits.</p><ul><li>Everything in Elite, including MT5 Auto Sync</li><li>Edge Lab: Monte Carlo and prop challenge analysis (20 closed trades required)</li><li>Stronger shared SciFe model and up to 30 saved notes</li><li>Unlimited weekly scans and image chats</li><li>Priority direct Telegram support</li><li>PipX Ledger access: AI-read news briefs, pair direction and prediction-vs-reality history (see Additional Features)</li></ul><button class="btn btn-ghost" onclick="openPackageRequest('premium')">Choose Premium</button></article>
       </div>
 <p class="package-footnote">Prices are in ZAR. Each successful payment gives 30 days of access; renewal is manual.</p>
     </div>
@@ -5069,7 +5079,7 @@ let userPaidUntil = null;
 let userBillingCycle = null;
 // Rooms held back on the Free tier. Keep these visible with tier badges and
 // an upgrade preview so people can discover what each package adds.
-const FREE_LOCKED_VIEWS = ['rulebreaks','analytics','playbook','backtest','stratnotes','propfirm','proporders','propequity','propfirmrisk','propfirmpayout'];
+const FREE_LOCKED_VIEWS = ['rulebreaks','analytics','playbook','backtest','stratnotes','propfirm','proporders','propequity','propfirmrisk','propfirmpayout','mt5sync'];
 // Rooms held back until Elite specifically (blocks Free AND Pro). Premium
 // passes this too — see isElite() below.
 const ELITE_LOCKED_VIEWS = ['team','elite'];
@@ -9184,6 +9194,7 @@ document.querySelectorAll('.side-navbtn[data-view]').forEach(btn=>{
     if(btn.dataset.view==='tradeplan') renderDailyTradePlan();
     if(btn.dataset.view==='reviewroom') renderReviewRoom();
     if(btn.dataset.view==='profile') renderProfileDetails();
+    if(btn.dataset.view==='mt5sync' && window.renderMT5Sync) renderMT5Sync();
     if(btn.dataset.view==='orders') renderOrders();
     if(btn.dataset.view==='orderscans' && window.renderOrderScans) renderOrderScans();
     if(btn.dataset.view==='proporders') { populatePropOrderSelectors(); renderPropOrders(); }
@@ -17705,6 +17716,8 @@ html:not([data-theme="light"]) .card{background-color:transparent!important}
 .score-breakdown .sb-note{margin-top:6px;font-size:11px;color:var(--slate-dim)}
 </style>
 <script src="gd-trade-import.js?v=51" defer></script>
+<link rel="stylesheet" href="gd-mt5-sync.css?v=1">
+<script src="gd-mt5-sync.js?v=1" defer></script>
 <script src="gd-order-scans.js" defer></script>
 <script src="gd-fullscreen.js" defer></script>
 <script src="gd-liquid-nav.js" defer></script>

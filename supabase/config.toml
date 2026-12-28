@@ -1,4 +1,7 @@
 project_id = "euvfoyxntkqxoydgpqjq"
 
+[functions.mt5-sync]
+verify_jwt = false
+
 [functions.ai-proxy]
 verify_jwt = true
