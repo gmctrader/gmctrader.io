@@ -1,6 +1,7 @@
 (() => {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.getElementById('appShell')) return;
   const ring = document.createElement('span');
   const core = document.createElement('span');
   document.documentElement.classList.add('gd-cursor-ready');

@@ -1,5 +1,7 @@
 /* Seven images placed through the landing page and reused on sign-in and Elite Portal. */
 (()=>{
+// The signed-in workspace skips this art layer: it animates every frame and causes stutter.
+if(document.getElementById('appShell'))return;
 const base=new URL('img/',document.currentScript.src).href;
 const landing=[['rocket','.hero',1],['comet','#markets',-1],['sunrise','#approach',1],['blackhole','#platform',-1],['ring','#preview-gallery',1],['astronaut','#membership',-1],['ascend','#faq',1]];
 const app=[
