@@ -5,7 +5,9 @@
 (() => {
   const d = document, root = d.documentElement, KEY = 'gd_colors';
   const PACKS = [
-    { id: 'aurora',   name: 'Aurora Pink',    a: '#f0559f', b: '#7a3fa8', f: '#ffd3e6', raw: true },
+    { id: 'aurora',   name: 'Aurora Pink',    a: '#f0559f', b: '#7a3fa8', f: '#ffd3e6', bg: 'alpine' },
+    { id: 'orbit',    name: 'Orbit Ice',      a: '#9cc6ee', b: '#2b4c70', f: '#f4a574', bg: 'orbit' },
+    { id: 'vortex',   name: 'Crimson Vortex', a: '#f25a6e', b: '#46627c', f: '#d5e6f5', bg: 'vortex' },
     { id: 'emerald',  name: 'Emerald Noir',   a: '#3ecf9b', b: '#1f7a5c', f: '#e9d3a0' },
     { id: 'gold',     name: 'Obsidian Gold',  a: '#d9b25a', b: '#8c6a2c', f: '#f6ead0' },
     { id: 'burgundy', name: 'Burgundy Rose',  a: '#d9778a', b: '#8a2f4b', f: '#f3d0ae' },
@@ -20,6 +22,16 @@
   let S = Object.assign({}, DEFAULTS);
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  // Background pictures. Each has a matching colour package that shows it in its own colours.
+  const BGS = [
+    { id: 'orbit',  name: 'Background 1', pack: 'orbit' },
+    { id: 'vortex', name: 'Background 2', pack: 'vortex' },
+    { id: 'alpine', name: 'Background 3', pack: 'aurora' }
+  ];
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const isElite = () => { try { return typeof tierAtLeast === 'function' && tierAtLeast('elite'); } catch (e) { return false; } };
+  const current = () => { const r = d.getElementById('gdReactor'); return (r && r.dataset.bg) || get('gd_bg_choice') || 'alpine'; };
 
   // hex -> [h,s,l], so the hue slider can turn all three colours together.
   const hsl = hex => {
@@ -45,7 +57,7 @@
       '--gdc-bg': css(bg), '--gdc-surface': surface.join(','),
       '--gdc-alpha': String(+(.6 - .54 * S.clear / 100).toFixed(2)),
       '--gdc-veil': p.id === 'white' ? '255,255,255' : surface.join(','),
-      '--gdc-photo': p.photo || 'none', '--gdc-tint': p.raw && !Number(S.hue) || p.photo ? 'transparent' : css(a),
+      '--gdc-photo': p.photo || 'none', '--gdc-tint': p.bg === current() && !Number(S.hue) || p.photo ? 'transparent' : css(a),
       '--bronze-bright': css(a), '--bronze': css(b), '--bronze-dim': css(dim), '--bronze-ink': css(ink),
       '--mint': css(a), '--mint-deep': css(b), '--teal': css(a), '--teal-dim': css(dim), '--teal-ink': css(ink),
       '--neon-cyan': css(a), '--neon-purple': css(f), '--violet': css(f), '--equity-accent': css(a), '--accent-2': css(f),
@@ -113,6 +125,13 @@ ${H} :is(.tab-btn,.side-navbtn).active svg{color:var(--gdc-a)!important}
 #gdcPanel .gdc-pack span{display:block}
 #gdcPanel label{display:block;margin-top:14px}
 #gdcPanel input[type=range]{width:100%;accent-color:var(--gdc-a,#3ecf9b)}
+#gdcPanel .gdc-h{margin:16px 0 8px}
+#gdcPanel .gdc-bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#gdcPanel .gdc-bg{cursor:pointer;aspect-ratio:3/4;padding:0;border-radius:11px;border:2px solid rgba(255,255,255,.12);background:#000 center/cover no-repeat;display:flex;align-items:flex-end;overflow:hidden;color:#fff;font:10px system-ui,sans-serif}
+#gdcPanel .gdc-bg span{width:100%;padding:4px 2px;background:rgba(0,0,0,.65)}
+#gdcPanel .gdc-bg[aria-pressed=true]{border-color:#fff}
+#gdcPanel .gdc-note{margin:12px 0 0;font-size:11.5px;color:rgba(242,244,243,.7)}
+#gdcPanel [hidden]{display:none}
 #gdcPanel input[type=file]{display:block;width:100%;margin-top:6px;font-size:11px}
 #gdcPanel .gdc-reset{margin-top:14px;width:100%;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit;cursor:pointer}
 body.gd-sidebar-open #gdcBtn{display:none}
@@ -128,22 +147,35 @@ body.gd-sidebar-open #gdcBtn{display:none}
     PACKS.map(p => `<button type="button" class="gdc-pack" data-pack="${p.id}"><i style="background:${p.a}"></i><i style="background:${p.b}"></i><i style="background:${p.f}"></i><span>${p.name}</span></button>`).join('') +
     '</div><label>Fine-tune colour<input type="range" data-k="hue" min="-180" max="180" step="5"></label>' +
     '<label>Glass clearness<input type="range" data-k="clear" min="0" max="100" step="5"></label>' +
-    '<label>Your own background<input type="file" accept="image/*" data-bg></label>' +
-    '<button type="button" class="gdc-reset" data-bg-reset>Use default background</button>' +
+    '<h3 class="gdc-h">Background</h3><div class="gdc-bgs">' +
+    BGS.map(b => `<button type="button" class="gdc-bg" data-pick="${b.id}" style="background-image:url(bg-${b.id}.webp)"><span>${b.name}</span></button>`).join('') +
+    '</div><label data-own>Your own background<input type="file" accept="image/*" data-bg></label>' +
+    '<p class="gdc-note" data-upsell>Uploading your own background is part of Elite and above.</p>' +
     '<button type="button" class="gdc-reset" data-reset>Reset colours</button>';
 
   function sync() {
     panel.querySelectorAll('.gdc-pack').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.pack === S.pack)));
     panel.querySelector('[data-k=hue]').value = S.hue;
     panel.querySelector('[data-k=clear]').value = S.clear;
+    syncBg();
+  }
+  function syncBg() {
+    panel.querySelectorAll('.gdc-bg').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.pick === current())));
+    panel.querySelector('[data-own]').hidden = !isElite();
+    panel.querySelector('[data-upsell]').hidden = isElite();
   }
   const update = () => { save(); apply(); sync(); };
-  const open = show => { panel.hidden = !show; btn.setAttribute('aria-expanded', String(show)); };
+  const open = show => { if (show) syncBg(); panel.hidden = !show; btn.setAttribute('aria-expanded', String(show)); };
   btn.addEventListener('click', () => open(panel.hidden));
   panel.addEventListener('click', e => {
     const pick = e.target.closest('.gdc-pack');
     if (pick) { S.pack = pick.dataset.pack; S.hue = 0; update(); }
-    if (e.target.closest('[data-bg-reset]')) { try { localStorage.removeItem('gd_bg_image'); } catch (x) {} dispatchEvent(new Event('gd:bg')); }
+    const bg = e.target.closest('.gdc-bg');
+    if (bg) {
+      try { localStorage.setItem('gd_bg_choice', bg.dataset.pick); } catch (x) {}
+      S.pack = BGS.find(b => b.id === bg.dataset.pick).pack; S.hue = 0;
+      dispatchEvent(new Event('gd:bg')); update();
+    }
     if (e.target.closest('[data-reset]')) { S = Object.assign({}, DEFAULTS); update(); }
   });
   panel.addEventListener('input', e => {
@@ -152,7 +184,7 @@ body.gd-sidebar-open #gdcBtn{display:none}
   });
   // Own picture: shrunk and kept on this device, under the same key the Elite Portal uses.
   panel.addEventListener('change', e => {
-    const file = e.target.matches('[data-bg]') && e.target.files[0]; if (!file) return;
+    const file = e.target.matches('[data-bg]') && e.target.files[0]; if (!file || !isElite()) return;
     const say = m => { if (typeof showToast === 'function') showToast(m); };
     const img = new Image(), url = URL.createObjectURL(file);
     img.onerror = () => { URL.revokeObjectURL(url); say('That file could not be read as an image.'); };
@@ -160,7 +192,7 @@ body.gd-sidebar-open #gdcBtn{display:none}
       const k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = d.createElement('canvas');
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      try { localStorage.setItem('gd_bg_image', c.toDataURL('image/jpeg', .8)); dispatchEvent(new Event('gd:bg')); say('Background updated.'); }
+      try { localStorage.setItem('gd_bg_image', c.toDataURL('image/jpeg', .8)); localStorage.setItem('gd_bg_choice', 'own'); dispatchEvent(new Event('gd:bg')); say('Background updated.'); }
       catch (x) { say('Not enough browser storage. Try a smaller image.'); }
     };
     img.src = url; e.target.value = '';
@@ -169,6 +201,8 @@ body.gd-sidebar-open #gdcBtn{display:none}
   d.addEventListener('pointerdown', e => { if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) open(false); });
 
   d.body.append(btn, panel);
+  // The picture or the plan changed: retint and refresh the picker.
+  addEventListener('gd:bg', () => { apply(); syncBg(); });
   apply(); sync();
   // Theme switches and Portal Studio write the same variables; put the chosen package back.
   new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['data-theme', 'style'] });

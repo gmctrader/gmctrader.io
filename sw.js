@@ -14,7 +14,7 @@
  *    never linger and serve stale code.
  */
 
-const CACHE_VERSION = 'gd-shell-v64';
+const CACHE_VERSION = 'gd-shell-v65';
 const APP_SHELL = [
   './index.html',
   './app.html',
@@ -44,6 +44,8 @@ const APP_SHELL = [
   './space3d/img/ascend.webp',
   './orbit-planet.svg',
   './bg-alpine.webp',
+  './bg-orbit.webp',
+  './bg-vortex.webp',
   './gd-colors.js',
   './home',
   './workspace?signin=1',

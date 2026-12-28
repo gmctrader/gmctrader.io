@@ -13,6 +13,7 @@
   function syncMarker() {
     const ok = isEliteNow();
     try { localStorage.setItem(OK, ok ? '1' : '0'); } catch (e) {}
+    dispatchEvent(new Event('gd:bg'));   // an own background shows only for Elite and up
     if (!ok && window.GD3D && GD3D.isOn()) GD3D.suspend();   // keeps the saved preference for when they upgrade again
     if (ok && window.gdLoad3D && cfg().threeD && !(window.GD3D && GD3D.isOn())) gdLoad3D().then(g => g.boot()).catch(() => {});
     if ($('view-elite') && $('view-elite').classList.contains('active')) render();
@@ -31,13 +32,14 @@
   const bgHTML = () => `<div class="card ep-card"><h3>Background image</h3><p class="ep-sub">Use your own picture behind every page on this device. Shows in the dark theme.</p><div class="ep-file"><input type="file" id="epBg" accept="image/*" aria-label="Choose background image"><button type="button" class="btn btn-ghost" id="epBgReset">Use default background</button></div></div>`;
   const toast = m => { if (typeof showToast === 'function') showToast(m); };
   function setBg(file) {
+    if (!isEliteNow()) return;
     const img = new Image(), url = URL.createObjectURL(file);
     img.onerror = () => { URL.revokeObjectURL(url); toast('That file could not be read as an image.'); };
     img.onload = () => {
       const k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = d.createElement('canvas');
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      try { localStorage.setItem('gd_bg_image', c.toDataURL('image/jpeg', .8)); dispatchEvent(new Event('gd:bg')); toast('Background updated.'); }
+      try { localStorage.setItem('gd_bg_image', c.toDataURL('image/jpeg', .8)); localStorage.setItem('gd_bg_choice', 'own'); dispatchEvent(new Event('gd:bg')); toast('Background updated.'); }
       catch (e) { toast('Not enough browser storage. Try a smaller image.'); }
     };
     img.src = url;
@@ -48,7 +50,7 @@
   function lockedHTML() {
     return `<div class="card ep-lock"><div class="ep-kicker">Elite portal</div><h2 style="justify-content:center">The Elite Portal is for <span class="accent">Elite</span> and up</h2>
       <p class="page-sub" style="max-width:460px;margin:8px auto 20px">Switch on the cinematic 3D workspace, tune the scene to your desk, and use the portal tools reserved for Elite and Premium members.</p>
-      <button class="btn btn-primary" type="button" onclick="openPackageRequest('elite')">Request Elite →</button></div>${bgHTML()}`;
+      <button class="btn btn-primary" type="button" onclick="openPackageRequest('elite')">Request Elite →</button><p class="ep-sub" style="margin-top:16px">Pick one of the three backgrounds from the round colour button. Uploading your own comes with Elite.</p></div>`;
   }
   function portalHTML() {
     const s = cfg(), on = !!s.threeD, dim = '';

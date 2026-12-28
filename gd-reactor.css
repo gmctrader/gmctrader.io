@@ -124,6 +124,9 @@ html:root:not([data-theme="light"]) .hero h1 em{background-image:linear-gradient
 #gdReactor :is(.gdr,.gdr-stars,.gdr-floor),#gdReactor .gdr-photo::after{display:none!important}
 #gdReactor .gdr-photo{background:#000 url(bg-alpine.webp) center 48%/cover no-repeat;opacity:1!important}
 @media (orientation:portrait){#gdReactor .gdr-photo{background-position:center}}
+#gdReactor[data-bg=orbit] .gdr-photo{background-image:url(bg-orbit.webp);background-position:center 52%}
+#gdReactor[data-bg=vortex] .gdr-photo{background-image:url(bg-vortex.webp);background-position:center}
+@media (orientation:portrait){#gdReactor:is([data-bg=orbit],[data-bg=vortex]) .gdr-photo{background-position:center}}
 #gdReactor .gdr-photo[style*="url"]{background-size:cover;background-position:center}
 
 /* Readability veil over the background picture. */

@@ -6,7 +6,14 @@
   box.setAttribute('aria-hidden', 'true');
   box.innerHTML = `<div class="gdr-photo"></div><div class="gdr-stars"></div><div class="gdr-floor"></div><div class="gdr gdr-a">${core}</div><div class="gdr gdr-b">${core}</div><div class="gdr gdr-c">${core}</div>`;
   document.body.prepend(box);
-  const paint = () => { let v = null; try { v = localStorage.getItem('gd_bg_image'); } catch (e) {} box.firstChild.style.backgroundImage = v ? `url("${v}")` : ''; };
+  // Three built-in pictures (gd_bg_choice). A picture of the user's own shows only for Elite and up (gd_elite_ok).
+  const paint = () => {
+    let own = null, choice = null, elite = false;
+    try { own = localStorage.getItem('gd_bg_image'); choice = localStorage.getItem('gd_bg_choice'); elite = localStorage.getItem('gd_elite_ok') === '1'; } catch (e) {}
+    const mine = elite && own && (!choice || choice === 'own');
+    box.dataset.bg = mine ? 'own' : choice === 'orbit' || choice === 'vortex' ? choice : 'alpine';
+    box.firstChild.style.backgroundImage = mine ? `url("${own}")` : '';
+  };
   paint(); addEventListener('gd:bg', paint); addEventListener('storage', paint);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let raf = 0;
