@@ -35,8 +35,109 @@
     const connections=mt5State.connections.map(c=>`<div class="mt5-sync-connection"><div><b>${esc(c.account_login)} · ${esc(c.server)}</b><div class="hint">${esc(c.currency)} · ${esc(c.account_mode)} · last sync ${esc(time(c.last_sync_at))}</div><div class="mt5-sync-status">${c.active?'Connected':'Revoked'}</div></div><select aria-label="Account profile" onchange="mapMT5Connection('${esc(c.id)}',this.value)">${accountOptions(c)}</select><button class="btn btn-ghost btn-sm" onclick="revokeMT5Connection('${esc(c.id)}')" ${c.active?'':'disabled'}>Revoke</button></div>`).join('')||'<p class="hint">No MT5 accounts connected yet.</p>';
     root.innerHTML=`<div class="mt5-sync-grid"><section class="card mt5-sync-card"><h3>Connect a MetaTrader 5 account</h3><p>Generate a one-use pairing code, add it to the EA input, and MT5 will send trade deals, account adjustments and balance snapshots to this private ledger.</p><button class="btn btn-primary" id="mt5GenerateBtn" onclick="generateMT5Code()">Generate pairing code</button><div id="mt5PairCode"></div><p class="hint">Codes expire after 10 minutes and can only pair once. You can revoke a connected terminal at any time.</p><a class="btn btn-primary" href="downloads/GhostDisciplineMT5Sync.ex5" download>Download compiled MT5 EA (.ex5)</a> <a class="btn btn-ghost" href="downloads/GhostDisciplineMT5Sync-Install.txt" download>Install guide</a></section>
       <section class="card mt5-sync-card"><h3>Install in MetaTrader 5</h3><ol class="mt5-sync-steps"><li>Download the compiled <b>.ex5</b> file. In MT5 choose <b>File → Open Data Folder</b>, open <b>MQL5 → Experts</b> and copy the file there.</li><li>In MT5, open <b>Tools → Options → Expert Advisors</b>. Enable <b>Allow WebRequest for listed URL</b>, then copy the sync address and paste it into the list.<br><button type="button" class="btn btn-ghost btn-sm" onclick="copyMT5Address()">Copy sync address</button></li><li>Return to MT5 and refresh Expert Advisors in Navigator. Drag <b>GhostDisciplineMT5Sync</b> onto one chart, allow Algo Trading, and paste your pairing code in the EA Inputs.</li><li>Back here, assign the account to Personal or a Prop Firm profile. The first historical import is sent in batches; ongoing syncs run about once a minute.</li></ol><p class="hint">The EA reads the broker’s MT5 history and never asks for or uploads your trading password.</p></section></div>
-      <section class="card mt5-sync-card"><h3>Connected accounts</h3>${connections}</section><section class="card mt5-sync-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3>Account history and funding ledger</h3><button class="btn btn-ghost btn-sm" onclick="renderMT5Sync()">Refresh</button></div><p class="hint">Deal profit, commission, swap, fees, balance changes and account snapshots are kept together. Deposit and withdrawal labels follow the deal type and broker comment supplied by MT5.</p>${renderLedger()}</section><div id="mt5SyncMessage" aria-live="polite"></div>`;
+      <section class="card mt5-sync-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><h3>Connected accounts</h3><button class="btn btn-primary" id="mt5PortalBtn" onclick="syncMT5ToPortal()" ${mt5State.connections.length?'':'disabled'}>Sync to portal</button></div><p class="hint">Adds new closed trades to your journal and dashboard, under the account chosen for each terminal below.</p><p class="hint" id="mt5PortalMsg" aria-live="polite"></p>${connections}</section><section class="card mt5-sync-card"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3>Account history and funding ledger</h3><button class="btn btn-ghost btn-sm" onclick="renderMT5Sync()">Refresh</button></div><p class="hint">Deal profit, commission, swap, fees, balance changes and account snapshots are kept together. Deposit and withdrawal labels follow the deal type and broker comment supplied by MT5.</p>${renderLedger()}</section><div id="mt5SyncMessage" aria-live="polite"></div>`;
   }
+  /* ---------- Sync to portal: closed MT5 positions become journal trades ---------- */
+  let syncing=false;
+  function closedPositions(deals){
+    const groups=new Map();
+    for(const d of deals){
+      if(!['BUY','SELL'].includes(d.deal_type)||!Number(d.position_id))continue;
+      const key=`mt5:${d.connection_id}:${d.position_id}`;
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(d);
+    }
+    const out=[];let reversed=0;
+    for(const [key,list] of groups){
+      if(list.some(d=>d.deal_entry==='INOUT')){reversed++;continue;}
+      const opens=list.filter(d=>d.deal_entry==='IN'),closes=list.filter(d=>['OUT','OUT_BY'].includes(d.deal_entry));
+      const volume=a=>a.reduce((n,d)=>n+Number(d.volume||0),0);
+      if(!opens.length||!closes.length||volume(closes)<volume(opens)-0.00001)continue;
+      const avg=a=>+(a.reduce((n,d)=>n+Number(d.price||0)*Number(d.volume||0),0)/volume(a)).toFixed(5);
+      out.push({key,connection_id:opens[0].connection_id,ticket:String(opens[0].position_id),
+        symbol:String(opens[0].symbol||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),
+        direction:opens[0].deal_type==='BUY'?'buy':'sell',lot:+volume(opens).toFixed(2),entry:avg(opens),exit:avg(closes),
+        closedAt:new Date(Math.max(...closes.map(d=>Date.parse(d.deal_time)))),
+        net:+list.reduce((n,d)=>n+Number(d.profit||0)+Number(d.commission||0)+Number(d.swap||0)+Number(d.fee||0),0).toFixed(2)});
+    }
+    return {out,reversed};
+  }
+  async function allHistory(){
+    const first=await invoke('list',{offset:0});
+    let page=first;
+    while(page.has_more){page=await invoke('list',{offset:page.next_offset});first.deals.push(...page.deals);}
+    first.next_offset=page.next_offset;first.has_more=false;
+    return first;
+  }
+  window.syncMT5ToPortal=async function(){
+    if(syncing||!currentUser||!tierAtLeast('pro'))return;
+    syncing=true;
+    const button=document.getElementById('mt5PortalBtn');
+    if(button){button.disabled=true;button.textContent='Syncing…';}
+    let message='';
+    try{
+      mt5State=await allHistory();
+      if(typeof ensureFxRatesLoaded==='function')await ensureFxRatesLoaded();
+      rolloverDayIfNeeded();
+      const {out,reversed}=closedPositions(mt5State.deals);
+      const have=new Set(state.trades.map(t=>t.mt5Key).filter(Boolean));
+      const personal=state.rules.currency||'USD';
+      let noProfile=0,noRate=0;
+      const ready=[];
+      for(const p of out){
+        const c=mt5State.connections.find(x=>x.id===p.connection_id);
+        const scope=c?.account_scope||'personal';
+        const account=scope.startsWith('prop:')?scope.slice(5):'personal';
+        /* skip rows synced before, or already imported from a statement */
+        if(have.has(p.key)||state.trades.some(t=>String(t.ticket)===p.ticket&&(t.account||'personal')===account))continue;
+        const firm=account==='personal'?null:getPropFirm(account);
+        if(account!=='personal'&&!firm){noProfile++;continue;}
+        const currency=firm?(firm.currency||personal):personal;
+        const rate=!c?.currency||c.currency===currency?1:getCachedFxRate(c.currency,currency);
+        if(rate==null){noRate++;continue;}
+        ready.push({...p,account,net:+(p.net*rate).toFixed(2),currency});
+      }
+      const skipped=(noProfile?` ${noProfile} skipped: Prop Firm profile not found.`:'')+(noRate?` ${noRate} skipped: no exchange rate for the account currency.`:'')+(reversed?` ${reversed} reversed positions skipped; log those by hand.`:'');
+      if(!ready.length){message='No new closed trades to sync.'+skipped;return;}
+      if(!window.confirm(`Add ${ready.length} closed MT5 trade(s) to your portal?\n\nMT5 history has no stop loss or take profit, so each trade is flagged as missing SL/TP. This lowers your discipline score, and trades closed today reset your streak.`)){message='Sync cancelled. Nothing was added.';return;}
+      ready.sort((a,b)=>a.closedAt-b.closedAt);
+      const dates=new Set();let today=false;
+      ready.forEach((p,i)=>{
+        const date=todayStr(p.closedAt),result=p.net<0?'loss':'win',amount=Math.abs(p.net),isToday=date===todayStr();
+        const missing=gdMissingLevelViolations(null,null);
+        const trade={id:Date.now()+i,date,time:p.closedAt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),result,rr:null,notes:'Synced from MT5',
+          lossAmount:result==='loss'?amount:0,winAmount:result==='win'?amount:0,trader:'me',strategy:null,strategyType:null,logics:[],mood:null,
+          screenshotPath:null,screenshotUrl:null,tvLink:null,openChartOnCalendar:false,pair:p.symbol,direction:p.direction,entry:p.entry,exit:p.exit,
+          sl:null,tp:null,lot:p.lot,ticket:p.ticket,style:null,account:p.account,imported:true,mt5Key:p.key};
+        const codes=[...missing.codes],labels=[...missing.labels];
+        const flag=(code,label)=>{codes.push(code);labels.push(label);};
+        const rules=state.rules||{};
+        if(result==='loss'&&rules.maxRiskPerTrade!=null&&amount>rules.maxRiskPerTrade)flag('maxRiskPerTrade','Risk exceeded max per trade');
+        if(isToday){
+          today=true;state.day.tradesCount+=1;
+          if(result==='loss'){
+            const gate=p.currency===personal?amount:amount*(getCachedFxRate(p.currency,personal)??1);
+            state.day.lossUsed=+(state.day.lossUsed+gate).toFixed(2);state.consecutiveLosses+=1;state.psychology.lastLossAt=p.closedAt.getTime();
+          }else state.consecutiveLosses=0;
+          if(rules.maxTrades!=null&&state.day.tradesCount>rules.maxTrades)flag('maxTrades','Over daily trade limit');
+          if(rules.maxDailyLoss!=null&&state.day.lossUsed>rules.maxDailyLoss)flag('maxDailyLoss','Over daily loss limit');
+          if(rules.maxConsecLosses!=null&&state.consecutiveLosses>0&&state.consecutiveLosses>=rules.maxConsecLosses)flag('maxConsecLosses','Consecutive losses at limit');
+          state.day.ruleBrokenToday=true;state.streak.count=0;
+        }else dates.add(date);
+        trade.ruleViolations=codes;trade.ruleViolationLabels=labels;
+        state.trades.push(trade);
+      });
+      if(today)archiveDisciplineDay(state.day.date,computeDisciplineScore());
+      dates.forEach(date=>gdRescoreDate(date));
+      await saveState();renderAll();
+      message=`Added ${ready.length} trade(s) to your portal.`+skipped;
+      notify(message);
+    }catch(error){message='Sync failed: '+error.message;}
+    finally{
+      syncing=false;render();
+      const box=document.getElementById('mt5PortalMsg');if(box)box.textContent=message;
+    }
+  };
   window.renderMT5Sync=async function(){
     const root=document.getElementById('mt5SyncRoot'); if(!root)return;
     if(!currentUser||!tierAtLeast('pro')){render();return;}
