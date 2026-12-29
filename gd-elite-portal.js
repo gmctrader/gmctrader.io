@@ -6,7 +6,6 @@
   const OK = 'gd_elite_ok';
   const isEliteNow = () => { try { return typeof tierAtLeast === 'function' && tierAtLeast('elite'); } catch (e) { return false; } };
   const cfg = () => (window.GD3D ? GD3D.settings() : (() => { try { return JSON.parse(localStorage.getItem('gd_elite_portal') || '{}'); } catch (e) { return {}; } })());
-  const ACC = { teal: '#5eead4', violet: '#a78bfa', gold: '#f0c878', rose: '#fb7185' };
   const SESSIONS = [['Sydney', 22, 7], ['Tokyo', 0, 9], ['London', 8, 17], ['New York', 13, 22]];  // UTC hours, approximate (ignores DST)
 
   /* ---- keep the marker honest: wrap applyTierLocks, which app.html calls whenever the tier resolves or changes ---- */
@@ -29,23 +28,18 @@
   const sw = (id, on, label) => `<button type="button" class="switch${on ? ' on' : ''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${label}"></button>`;
   const seg = (key, opts, cur) => `<div class="ep-seg" data-key="${key}" role="group">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 
-  const bgHTML = () => `<div class="card ep-card"><h3>Background image</h3><p class="ep-sub">Use your own picture behind every page on this device. Shows in the dark theme.</p><div class="ep-file"><input type="file" id="epBg" accept="image/*" aria-label="Choose background image"><button type="button" class="btn btn-ghost" id="epBgReset">Use default background</button></div></div>`;
-  const toast = m => { if (typeof showToast === 'function') showToast(m); };
-  function setBg(file) {
-    if (!isEliteNow()) return;
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onerror = () => { URL.revokeObjectURL(url); toast('That file could not be read as an image.'); };
-    img.onload = () => {
-      const k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = d.createElement('canvas');
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      try { localStorage.setItem('gd_bg_image', c.toDataURL('image/jpeg', .8)); localStorage.setItem('gd_bg_choice', 'own'); dispatchEvent(new Event('gd:bg')); toast('Background updated.'); }
-      catch (e) { toast('Not enough browser storage. Try a smaller image.'); }
-    };
-    img.src = url;
+  const calcStore = () => { try { return JSON.parse(localStorage.getItem('gd_calc') || '{}') || {}; } catch (e) { return {}; } };
+  const calcVal = (k, def) => { const v = Number(calcStore()[k]); return v > 0 ? v : def; };
+  function calc() {
+    const out = $('epLots'); if (!out) return;
+    const v = {}; d.querySelectorAll('[data-calc]').forEach(i => v[i.dataset.calc] = Number(i.value));
+    const money = v.bal * v.risk / 100, lots = money / (v.stop * v.pip);
+    const ok = money > 0 && isFinite(lots) && lots > 0;
+    out.textContent = ok ? (Math.floor(lots * 100 + 1e-9) / 100).toFixed(2) + ' lots' : 'Fill in all four';
+    $('epRisk').textContent = ok ? 'At risk: ' + money.toFixed(2) + ' in account currency. Rounded down to 0.01 lot.' : '';
+    try { localStorage.setItem('gd_calc', JSON.stringify(v)); } catch (e) {}
   }
-  d.addEventListener('change', e => { if (e.target.id === 'epBg' && e.target.files[0]) setBg(e.target.files[0]); });
-  d.addEventListener('click', e => { if (e.target.id === 'epBgReset') { try { localStorage.removeItem('gd_bg_image'); } catch (x) {} dispatchEvent(new Event('gd:bg')); toast('Default background restored.'); } });
+  d.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.calc) calc(); });
 
   function lockedHTML() {
     return `<div class="card ep-lock"><div class="ep-kicker">Elite portal</div><h2 style="justify-content:center">The Elite Portal is for <span class="accent">Elite</span> and up</h2>
@@ -60,12 +54,13 @@
         <div class="ep-row"><div><b>Enable 3D workspace</b><small>Respects your Display &amp; Motion setting</small></div>${sw('epThreeD', on, 'Enable 3D workspace')}</div>
         <div class="ep-row"${dim}><div><b>Scene</b><small>What runs behind the ink pages</small></div>${seg('style', [['terrain', 'Terrain'], ['tunnel', 'Tunnel']], s.style || 'terrain')}</div>
         <div class="ep-row"${dim}><div><b>Intensity</b><small>Density and frame rate</small></div>${seg('intensity', [[1, 'Low'], [2, 'Balanced'], [3, 'High']], s.intensity || 2)}</div>
+        <div class="ep-row"><div><b>Depth tilt</b><small>Cards lean toward your cursor</small></div>${sw('epTilt', s.tilt !== false, 'Depth tilt')}</div>
         <div class="ep-row"${dim}><div><b>Intro</b><small>Replay the 30-second motion load</small></div><button class="btn btn-ghost" type="button" id="epReplay">Replay intro</button></div></div>
-      <div class="card ep-card"><div class="ep-kicker">Look</div><h3>Scene style</h3><p class="ep-sub">Accent and depth effects apply while the 3D workspace is on.</p>
-        <div class="ep-row"${dim}><div><b>Accent</b><small>Scene lines and the top-right glow</small></div><div class="ep-swatches" data-key="accent">${Object.entries(ACC).map(([k, c]) => `<button type="button" class="ep-swatch${(s.accent || 'teal') === k ? ' on' : ''}" data-v="${k}" aria-label="${k}" style="background:${c}"></button>`).join('')}</div></div>
-        <div class="ep-row"${dim}><div><b>Depth tilt</b><small>Cards lean toward your cursor</small></div>${sw('epTilt', s.tilt !== false, 'Depth tilt')}</div></div>
+      <div class="card ep-card"><h3>Position size</h3><p class="ep-sub">Lot size from the amount you are willing to risk. Check your broker's pip value for the pair.</p>
+        ${[['bal', 'Account balance', 1000], ['risk', 'Risk %', 1], ['stop', 'Stop loss (pips)', 20], ['pip', 'Pip value per 1 lot', 10]].map(([k, t, v]) => `<label class="ep-row"><b>${t}</b><input type="number" min="0" step="any" data-calc="${k}" value="${calcVal(k, v)}" style="width:120px"></label>`).join('')}
+        <div class="ep-clock" id="epLots" aria-live="polite" style="margin-top:14px"></div><small id="epRisk"></small></div>
       <div class="card ep-card"><div class="ep-kicker">Tools</div><h3>Session clock</h3><p class="ep-sub">Major forex sessions in UTC. Hours are approximate and do not shift for daylight saving.</p>
-        <div class="ep-clock" id="epClock">--:--:--</div><div id="epSessions"></div></div>${bgHTML()}</div>`;
+        <div class="ep-clock" id="epClock">--:--:--</div><div id="epSessions"></div></div></div>`;
   }
   function tickClock() {
     const c = $('epClock'); if (!c) return;
@@ -82,7 +77,7 @@
     const host = $('elitePortalRoot'); if (!host) return;
     clearInterval(clockTimer);
     if (!isEliteNow()) { host.innerHTML = lockedHTML(); return; }
-    host.innerHTML = portalHTML(); tickClock(); clockTimer = setInterval(tickClock, 1000);
+    host.innerHTML = portalHTML(); calc(); tickClock(); clockTimer = setInterval(tickClock, 1000);
   }
   async function toggle3D() {
     const g = await gdLoad3D().catch(() => null);

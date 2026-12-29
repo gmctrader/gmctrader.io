@@ -54,10 +54,14 @@
     const p = PACKS.find(x => x.id === S.pack) || PACKS[0];
     const a = turn(p.a), b = turn(p.b), f = turn(p.f);
     const dim = turn(p.b, .17), ink = turn(p.b, .07), bg = turn(p.b, .022, Math.min(hsl(p.b)[1], .3)), surface = turn(p.b, .075, Math.min(hsl(p.b)[1], .28));
+    const fade = Math.min(1, (100 - S.clear) / 55);
+    const alpha = S.clear <= 45 ? .6 - .54 * S.clear / 100 : .357 * fade;
     const vars = {
       '--gdc-a': css(a), '--gdc-b': css(b), '--gdc-f': css(f), '--gdc-rgb': a.join(','), '--gdc-rgb-b': b.join(','),
       '--gdc-bg': css(bg), '--gdc-surface': surface.join(','),
-      '--gdc-alpha': String(+(.6 - .54 * S.clear / 100).toFixed(2)),
+      // Up to the default (45) the look is unchanged; above it, tint, sheen and blur fade out to fully clear.
+      '--gdc-alpha': (p.id === 'white' ? Math.min(.1, alpha) : alpha).toFixed(3),
+      '--gdc-blur': (18 * fade).toFixed(1) + 'px', '--gdc-sheen': (.1 * fade).toFixed(3), '--gdc-navfill': (.42 * fade).toFixed(3),
       '--gdc-veil': p.id === 'white' ? '255,255,255' : surface.join(','),
       '--gdc-photo': p.photo || 'none', '--gdc-tint': p.bg === current() && !Number(S.hue) || p.photo ? 'transparent' : css(a),
       '--bronze-bright': css(a), '--bronze': css(b), '--bronze-dim': css(dim), '--bronze-ink': css(ink),
@@ -88,8 +92,8 @@ ${R} #gdReactor{background:var(--gdc-bg)!important}
 ${R} #gdReactor .gdr-photo:not([style*="url"]){filter:var(--gdc-photo)}
 ${R} #gdReactor:not(:has(.gdr-photo[style*="url"]))::after{content:"";position:absolute;inset:0;z-index:2;background:var(--gdc-tint);mix-blend-mode:color}
 /* Every panel is glass. */
-${H} :is(${PANELS}){background:linear-gradient(150deg,rgba(var(--gdc-rgb),.1),transparent 50%),rgba(var(--gdc-veil),var(--gdc-alpha))!important;border:1px solid rgba(255,255,255,.2)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important;backdrop-filter:blur(18px) saturate(150%)!important;box-shadow:inset 0 1px rgba(255,255,255,.24),0 24px 60px -34px #000!important}
-${H}[data-gdc=white]{--gdc-alpha:.1!important}
+${H} :is(${PANELS}){background:linear-gradient(150deg,rgba(var(--gdc-rgb),var(--gdc-sheen)),transparent 50%),rgba(var(--gdc-veil),var(--gdc-alpha))!important;border:1px solid rgba(255,255,255,.2)!important;-webkit-backdrop-filter:blur(var(--gdc-blur))!important;backdrop-filter:blur(var(--gdc-blur))!important;box-shadow:inset 0 1px rgba(255,255,255,.24),0 24px 60px -34px #000!important}
+${H} :is(.plan,.feature,.method-card,.preview-card,.composer-row,.chat-wrap,.pe-tile,.btn-ghost,.btn-quiet,.icon-btn,.quick-chip,input,select,textarea){-webkit-backdrop-filter:blur(var(--gdc-blur))!important;backdrop-filter:blur(var(--gdc-blur))!important}
 ${H} #appShell#appShell .equity-wrap{background:rgba(var(--gdc-surface),.45)!important;border:1px solid rgba(255,255,255,.16)!important}
 /* A held animation on the page wrapper would stop panels blurring the picture. */
 ${H} #appShell .view.active{animation-fill-mode:backwards!important}
@@ -99,17 +103,17 @@ ${H} #appShell :is(.main,.view,.card,.hero-stat){transform-style:flat!important}
 ${R} #appShell :is(.hero-label,.hero-sub,.page-sub,.equity-sub){color:rgba(255,255,255,.8)!important}
 ${R} #appShell :is(.card,.hero-stat){text-shadow:0 1px 3px rgba(0,0,0,.6)}
 ${R} :is(.modal,.desktop-nav-menu){background:rgba(var(--gdc-surface),.96)!important}
-${R}[data-gdc-glass] #appShell#appShell#appShell :is(.card,.hero-stat){-webkit-backdrop-filter:blur(18px) saturate(160%)!important;backdrop-filter:blur(18px) saturate(160%)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px rgba(255,255,255,.28),0 24px 60px -34px #000!important}
+${R}[data-gdc-glass] #appShell#appShell#appShell :is(.card,.hero-stat){-webkit-backdrop-filter:blur(var(--gdc-blur))!important;backdrop-filter:blur(var(--gdc-blur))!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px rgba(255,255,255,.28),0 24px 60px -34px #000!important}
 ${R} .gdl-item.on svg{color:var(--gdc-a)!important;filter:none}
 ${R} :is(.gdl-log,.scife-fab){background:linear-gradient(135deg,var(--gdc-f),var(--gdc-a) 55%,var(--gdc-b))!important;color:#0b0d0c!important}
 /* Navigation: desktop capsule, its tray and "More" sheet, phone top and bottom bars, side drawer. */
-${H}{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.22),rgba(var(--gdc-rgb-b),.12) 55%,rgba(var(--gdc-rgb-b),.22)),rgba(var(--gdc-surface),.42)}
+${H}{--gdc-nav:linear-gradient(180deg,rgba(var(--gdc-rgb),.22),rgba(var(--gdc-rgb-b),.12) 55%,rgba(var(--gdc-rgb-b),.22)),rgba(var(--gdc-surface),var(--gdc-navfill))}
 ${H} #gdlNav#gdlNav :is(#gdlGlass,#gdlTray),${H} #gdlSheet#gdlSheet,
 ${H}.gdl-on #desktopNav#desktopNav .desktop-nav-brand,
 ${H}:not(.gdl-on) #desktopNav#desktopNav,
 ${H} :is(.mobile-topbar,.tab-bar),
 ${H} #appShell#appShell>.sidebar,
-${H} .plan-badge,${H} .plan-badge-mobile{background:var(--gdc-nav)!important;border-color:rgba(var(--gdc-rgb),.34)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important}
+${H} .plan-badge,${H} .plan-badge-mobile{background:var(--gdc-nav)!important;border-color:rgba(var(--gdc-rgb),.34)!important;-webkit-backdrop-filter:blur(var(--gdc-blur))!important;backdrop-filter:blur(var(--gdc-blur))!important}
 ${H} #gdlNav#gdlNav #gdlLens{background:radial-gradient(130% 100% at 28% 0%,rgba(255,255,255,.24),rgba(var(--gdc-rgb),.18) 55%),rgba(var(--gdc-rgb),.16)!important;border-color:rgba(var(--gdc-rgb),.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 22px -12px rgba(0,0,0,.7),0 0 16px -6px rgba(var(--gdc-rgb),.6)!important}
 ${H} #gdlNav#gdlNav .gdl-item.on svg,${H} :is(#gdlNav,#gdlSheet) :is(.gdl-chip,.gdl-row).on :is(svg,.gdl-ico){color:var(--gdc-a)!important;filter:none}
 ${H} :is(#gdlNav,#gdlSheet) :is(.gdl-chip,.gdl-row).on{background:rgba(var(--gdc-rgb),.2)!important;box-shadow:inset 0 0 0 1px rgba(var(--gdc-rgb),.42)!important}
@@ -148,7 +152,7 @@ body.gd-sidebar-open #gdcBtn{display:none}
   panel.innerHTML = '<h3>Colour package</h3><div class="gdc-packs">' +
     PACKS.map(p => `<button type="button" class="gdc-pack" data-pack="${p.id}"><i style="background:${p.a}"></i><i style="background:${p.b}"></i><i style="background:${p.f}"></i><span>${p.name}</span></button>`).join('') +
     '</div><label>Fine-tune colour<input type="range" data-k="hue" min="-180" max="180" step="5"></label>' +
-    '<label>Glass clearness<input type="range" data-k="clear" min="0" max="100" step="5"></label>' +
+    '<label>Glass transparency<input type="range" data-k="clear" min="0" max="100" step="5"></label>' +
     '<h3 class="gdc-h">Background</h3><div class="gdc-bgs">' +
     BGS.map(b => `<button type="button" class="gdc-bg" data-pick="${b.id}" style="background-image:url(bg-${b.id}.webp?v=2)"><span>${b.name}</span></button>`).join('') +
     '</div><label data-own>Your own background<input type="file" accept="image/*" data-bg></label>' +
@@ -166,7 +170,8 @@ body.gd-sidebar-open #gdcBtn{display:none}
     panel.querySelector('[data-own]').hidden = !isElite();
     panel.querySelector('[data-upsell]').hidden = isElite();
   }
-  const update = () => { save(); apply(); sync(); };
+  const update = () => { save(); apply(); sync(); dispatchEvent(new Event('gd:glass')); };
+  window.GDGlass = { get: () => S.clear, set: v => { S.clear = Number(v); update(); } };
   const open = show => { if (show) syncBg(); panel.hidden = !show; btn.setAttribute('aria-expanded', String(show)); };
   btn.addEventListener('click', () => open(panel.hidden));
   panel.addEventListener('click', e => {
