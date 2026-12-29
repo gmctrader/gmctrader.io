@@ -24,9 +24,9 @@ body{font-family:var(--gd-font,inherit)!important}
 #app#app .quick-chip{display:flex!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;padding:11px 12px!important;justify-content:flex-start!important;text-align:left;font-size:13.5px!important;color:var(--platinum)!important;background:transparent!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
 #app#app .quick-chip:hover,#app#app .quick-chip:focus-visible{background:var(--steel)!important}
 #app#app .chat{flex:1;min-height:0!important;padding:32px 0 16px!important;gap:18px!important}
-html:root:root #chatLog#chatLog .bubble.assistant{max-width:68ch!important;padding:0!important;font-size:15.5px!important;line-height:1.65!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
-#chatLog .bubble.assistant::before,#chatLog .bubble.assistant::after{display:none!important}
-html:root:root #chatLog#chatLog>.bubble.assistant:first-child{font-size:21px!important;line-height:1.5!important}
+html:root:root #chatLog#chatLog .bubble:not(.user){max-width:68ch!important;padding:0!important;font-size:15.5px!important;line-height:1.65!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+#chatLog .bubble:not(.user)::before,#chatLog .bubble:not(.user)::after{display:none!important}
+html:root:root #chatLog#chatLog>.bubble:not(.user):first-child{font-size:21px!important;line-height:1.5!important}
 .bubble.user{background:var(--steel)!important;color:var(--platinum)!important;border:0!important;box-shadow:none!important}
 .composer-row{background:rgba(127,127,127,.09)!important;border:1px solid var(--steel-hi)!important;border-radius:16px!important;padding:7px!important;box-shadow:none!important}
 .composer-row:focus-within{border-color:var(--bronze)!important}
@@ -49,18 +49,17 @@ html:root:root #chatLog#chatLog>.bubble.assistant:first-child{font-size:21px!imp
 .topbar .back:hover,.topbar .icon-btn:hover{background:var(--steel)!important}
 .topbar-icons{display:flex;gap:10px}
 #app#app>#stage3dWrap,#app#app>.quick-row-wrap{background:rgba(255,255,255,.022)!important}
-#app#app>.chat-wrap{background:radial-gradient(60% 45% at 50% 0,rgba(159,195,238,.07),transparent)!important}
 #app#app .quick-chip{padding:12px 14px!important;line-height:1.35}
 #app#app .prompt-card-copy{display:flex!important;flex-direction:column;gap:3px}
 #app#app .prompt-card-copy>:not(strong){display:block!important;font-size:12px!important;font-weight:400!important;color:var(--slate)!important;white-space:normal}
 #app#app .prompt-extras>button:first-of-type{margin-top:18px!important}
 .chat{scrollbar-width:thin}
-html:root:root #chatLog#chatLog .bubble.assistant{position:relative;padding:1px 0 1px 40px!important}
-html:root:root #chatLog#chatLog .bubble.assistant::before{content:""!important;display:block!important;position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--sf-orb)}
+html:root:root #chatLog#chatLog .bubble:not(.user){position:relative;padding:1px 0 1px 40px!important}
+html:root:root #chatLog#chatLog .bubble:not(.user)::before{content:""!important;display:block!important;position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--sf-orb)}
 html:root:root #chatLog#chatLog .bubble.user{max-width:75%!important;padding:11px 16px!important;border-radius:18px 18px 5px 18px!important}
 #chatLog#chatLog.sf-fresh{justify-content:center!important}
-html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child{align-self:center!important;text-align:center;max-width:32em!important;padding:0!important;font-size:22px!important;line-height:1.5!important}
-html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child::before{position:static;width:84px;height:84px;margin:0 auto 28px;box-shadow:0 0 60px rgba(159,195,238,.35);animation:sfBreathe 5s ease-in-out infinite}
+html:root:root #chatLog#chatLog.sf-fresh>.bubble:not(.user):first-child{align-self:center!important;text-align:center;max-width:32em!important;padding:0!important;font-size:22px!important;line-height:1.5!important}
+html:root:root #chatLog#chatLog.sf-fresh>.bubble:not(.user):first-child::before{position:static;width:84px;height:84px;margin:0 auto 28px;box-shadow:0 0 60px rgba(159,195,238,.35);animation:sfBreathe 5s ease-in-out infinite}
 @keyframes sfBreathe{50%{transform:scale(1.06);box-shadow:0 0 90px rgba(243,173,128,.38)}}
 #app#app .composer-row{padding:9px!important;border-radius:20px!important;background:rgba(255,255,255,.045)!important;box-shadow:0 14px 40px rgba(0,0,0,.35)!important}
 #app#app .composer-row:focus-within{border-color:#9fc3ee!important;box-shadow:0 0 0 3px rgba(159,195,238,.16),0 14px 40px rgba(0,0,0,.35)!important}
@@ -71,10 +70,16 @@ html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child::before{p
 #app#app>#stage3dWrap,#app#app>.quick-row-wrap{background:transparent!important}
 #app#app .prompt-card-copy>:not(strong){display:none!important}
 #app#app .prompt-extras>button:first-of-type{margin-top:0!important}
-html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child{font-size:18px!important}
-html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child::before{width:60px;height:60px;margin-bottom:18px}
+html:root:root #chatLog#chatLog.sf-fresh>.bubble:not(.user):first-child{font-size:18px!important}
+html:root:root #chatLog#chatLog.sf-fresh>.bubble:not(.user):first-child::before{width:60px;height:60px;margin-bottom:18px}
 }
-@media(prefers-reduced-motion:reduce){html:root:root #chatLog#chatLog .bubble::before{animation:none!important}}`;
+@media(prefers-reduced-motion:reduce){html:root:root #chatLog#chatLog .bubble::before{animation:none!important}}
+html:root:root #chatLog#chatLog .bubble:not(.user){align-self:flex-start!important;text-align:left;color:var(--platinum)!important}
+#app#app>.topbar{border-radius:0!important}
+#app#app>.topbar .back{font-size:0!important;text-decoration:none;flex:none}
+#app#app>.topbar .back>*{display:none!important}
+#app#app>.topbar .back::before{content:none!important}
+#app#app>.topbar .back::after{content:"←";font-size:20px;color:var(--platinum)}`;
   const VARS = ['bg','panel','panel-solid','steel','steel-hi','platinum','slate','slate-dim','bronze','bronze-bright','bronze-dim','bronze-ink','gold','gold-bright','win','loss'];
   function blend(target) {
     try {

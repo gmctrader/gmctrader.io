@@ -5,3 +5,4 @@
 #view-scife>.topbar-row{display:none!important}
 #view-scife .scife-embed-shell{height:100dvh;min-height:0}
 #view-scife .scife-embed-loading{background:transparent}
+html:has(#view-scife.active),html:has(#view-scife.active) body{overflow:hidden!important}
