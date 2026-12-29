@@ -14,7 +14,7 @@
  *    never linger and serve stale code.
  */
 
-const CACHE_VERSION = 'gd-shell-v70';
+const CACHE_VERSION = 'gd-shell-v71';
 const APP_SHELL = [
   './index.html',
   './app.html',
@@ -25,6 +25,8 @@ const APP_SHELL = [
   './gd-3d.js',
   './gd-elite-portal.js',
   './gd-studio.js',
+  './gd-scife-embed.css',
+  './gd-scife-embed.js',
   './gd-additional-features.js',
   './gd-polish.js',
   './gd-trade-import.js',

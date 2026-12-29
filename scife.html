@@ -7222,6 +7222,11 @@ function toggleMic(){
   startMicVisualizer();
   try{ recognition.start(); }catch(e){ /* already started */ }
 }
+window.pauseSciFeForNavigation=function(){
+  stopSpeaking();
+  if(document.getElementById('micBtn')?.classList.contains('active')) toggleMic();
+  stopBargeInListener();
+};
 
 /* Hands-free "barge-in": a quiet secondary recognizer that listens only
    while SciFe is talking, purely to detect that the person started speaking

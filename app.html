@@ -3195,7 +3195,7 @@ setTimeout(function(){
         Edge Lab
       </button>
       <div class="side-nav-label">AI assistant</div>
-      <button class="side-navbtn" id="scifeNavBtn" onclick="handleSciFe()" aria-label="Open full SciFe workspace">
+      <button class="side-navbtn" id="scifeNavBtn" data-view="scife" aria-label="Open SciFe in the workspace">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.5a3 3 0 00-3 3v8a3 3 0 006 0v-8a3 3 0 00-3-3z"/><path d="M19 10.5v2a7 7 0 01-14 0v-2"/><path d="M12 19.5v3.5M8.25 23h7.5"/></svg>
         SciFe
         <span style="margin-left:auto;font-size:9px;letter-spacing:.04em;padding:2px 6px;border-radius:20px;background:rgba(16,185,129,0.15);color:var(--bronze-bright);font-weight:600;">VOICE</span>
@@ -4438,6 +4438,12 @@ setTimeout(function(){
         </div>
       </div>
       <div id="elitePortalRoot"></div>
+    </div>
+
+    <!-- SCIFE WORKSPACE -->
+    <div class="view" id="view-scife">
+      <div class="topbar-row"><div><h2 class="page-title">SciFe</h2><div class="page-sub">Your AI companion, running alongside your journal and account workspace.</div></div><button class="btn btn-ghost btn-sm" type="button" onclick="document.querySelector('.side-navbtn[data-view=dashboard]')?.click()">Back to workspace</button></div>
+      <div class="scife-embed-shell" id="scifeEmbedShell"><div class="scife-embed-loading" id="scifeEmbedLoading" role="status"><span class="scife-embed-spinner" aria-hidden="true"></span><span>Waking SciFe…</span></div><iframe id="scifeWorkspaceFrame" title="SciFe workspace" loading="lazy" allow="microphone; clipboard-read; clipboard-write"></iframe></div>
     </div>
 
     <div class="view" id="view-addfeatures">
@@ -9159,6 +9165,7 @@ async function saveTeamCommitField(key, val){
 /* ============ NAV (left sidebar) ============ */
 document.querySelectorAll('.side-navbtn[data-view]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
+    if(btn.dataset.view==='scife' && scifeAccountGuard()) return;
     if(isDemoMode && DEMO_LOCKED_VIEWS.includes(btn.dataset.view)){
       showLockedFeatureTease(btn.dataset.view);
       toggleSidebar(false);
@@ -9180,6 +9187,7 @@ document.querySelectorAll('.side-navbtn[data-view]').forEach(btn=>{
       return;
     }
     const previousView=document.querySelector('.side-navbtn.active')?.dataset.view||'';
+    if(previousView==='scife' && btn.dataset.view!=='scife') window.pauseSciFeWorkspace?.();
     hideTip();
   document.querySelectorAll('.side-navbtn').forEach(b=>{ b.classList.remove('active'); b.removeAttribute('aria-current'); });
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -9197,6 +9205,10 @@ document.querySelectorAll('.side-navbtn[data-view]').forEach(btn=>{
     if(btn.dataset.view==='tradeplan') renderDailyTradePlan();
     if(btn.dataset.view==='reviewroom') renderReviewRoom();
     if(btn.dataset.view==='profile') renderProfileDetails();
+    if(btn.dataset.view==='scife'){
+      closeQuickSciFe();
+      if(window.openSciFeWorkspace) openSciFeWorkspace();
+    }
     if(btn.dataset.view==='mt5sync' && window.renderMT5Sync) renderMT5Sync();
     if(btn.dataset.view==='orders') renderOrders();
     if(btn.dataset.view==='orderscans' && window.renderOrderScans) renderOrderScans();
@@ -14779,17 +14791,17 @@ function showCalDay(iso){
     </div>`;
 }
 
-/* ============ SCIFE (optional voice AI companion, its own page) ============ */
+/* ============ SCIFE (embedded companion and voice workspace) ============ */
 function scifeAccountGuard(){
   if(!isDemoMode) return false;
   openDemoTease('SciFe needs a real account', 'SciFe saves your account settings and usage with your journal. Your own provider key stays in this browser and is sent directly to the provider you choose.');
   toggleSidebar(false);
   return true;
 }
-// The page navigation is reserved for the full SciFe workspace.
+// The full SciFe workspace opens inside the main portal; standalone links remain supported.
 function handleSciFe(){
   if(scifeAccountGuard()) return;
-  window.location.assign((location.protocol==='https:'?'companion':'scife.html')+'?full=1');
+  document.querySelector('.side-navbtn[data-view="scife"]')?.click();
 }
 // The floating star stays on the current journal page and opens a compact chat dock.
 function handleQuickSciFe(){
@@ -14913,9 +14925,13 @@ try{
   };
 }catch(e){}
 window.addEventListener('message',function(event){
-  const frame=document.getElementById('quickSciFeFrame');
-  if(!frame||event.source!==frame.contentWindow||!event.data) return;
-  if(event.data.type==='gd-close-quick-scife') closeQuickSciFe();
+  const quickFrame=document.getElementById('quickSciFeFrame'), workspaceFrame=document.getElementById('scifeWorkspaceFrame');
+  const frame=[quickFrame,workspaceFrame].find(candidate=>candidate&&event.source===candidate.contentWindow);
+  if(!frame||!event.data||event.origin!==location.origin) return;
+  if(event.data.type==='gd-close-quick-scife'){
+    if(frame===workspaceFrame) document.querySelector('.side-navbtn[data-view="dashboard"]')?.click();
+    else closeQuickSciFe();
+  }
   if(event.data.type==='gd-scife-portal-request'&&event.data.id){
     gdScifeBridgeHandle(event.data.action).then(result=>frame.contentWindow.postMessage({type:'gd-scife-portal-response',id:event.data.id,result},location.origin))
       .catch(error=>frame.contentWindow.postMessage({type:'gd-scife-portal-response',id:event.data.id,error:error.message||'Portal operation failed'},location.origin));
@@ -17745,6 +17761,8 @@ html:not([data-theme="light"]) .card{background-color:transparent!important}
 <script src="gd-reactor.js?v=6" defer></script>
 <script src="space3d/space3d.js?v=5" defer></script>
 <script src="gd-colors.js?v=7" defer></script>
+<link rel="stylesheet" href="gd-scife-embed.css?v=2">
+<script src="gd-scife-embed.js?v=2" defer></script>
 <style id="gd-logo-mark">
 /* planet logo on sign-in: free-floating, no tile behind it */
 html #authMedallion.medallion{width:168px!important;height:120px!important}
