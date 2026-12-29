@@ -4,11 +4,36 @@
   const frame = () => document.getElementById('scifeWorkspaceFrame');
   const INNER = `
 html,html body{background:transparent!important}
-body::before,body::after,.space-field,.grain-overlay,.center-orb,#app>.topbar{display:none!important}
-#app{width:100%!important;max-width:none!important;padding:0!important}
-.chat-wrap,.composer-row{background:var(--panel)!important;border:1px solid var(--steel-hi)!important;border-radius:18px!important}
-.composer{background:transparent!important}
-@media(max-height:720px) and (min-width:761px){#app{grid-template-rows:0 auto minmax(155px,185px) minmax(130px,1fr) 72px!important}}`;
+body::before,body::after,.space-field,.grain-overlay,.center-orb,#app>.topbar,#app>.welcome-hero,.companion-brand,.companion-principle,.neural-core-etch,.stage-tint,.stage-glare,.stage-hud,.stage-readout,.stage-metrics,.session-heading,.prompt-heading,.prompt-index,.prompt-arrow{display:none!important}
+#app#app{width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;gap:0 16px!important;grid-template-columns:minmax(0,1fr) minmax(220px,280px)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important}
+#app#app>*{grid-column:1!important;min-width:0}
+#app#app>#chatQuotaBanner{grid-column:1/-1!important;grid-row:1!important}
+#app#app>.chat-wrap{grid-row:2/4!important;height:auto!important;min-height:0!important;overflow:hidden;background:var(--panel)!important;border:1px solid var(--steel)!important;border-radius:18px!important}
+#app#app>.composer{grid-row:4!important;background:transparent!important;padding:12px 0 0!important}
+#app#app>#stage3dWrap{grid-column:2!important;grid-row:2!important;margin:0 0 12px!important;perspective:none!important}
+#app#app>.quick-row-wrap{grid-column:2!important;grid-row:3/5!important;min-height:0;overflow-y:auto}
+#app#app .stage{height:180px!important;min-height:0!important;margin:0!important;transform:none!important;background:var(--panel)!important;border:1px solid var(--steel)!important;border-radius:18px!important}
+.chat{min-height:0!important;padding:20px!important}
+.bubble.assistant{background:transparent!important;border:0!important;box-shadow:none!important}
+.bubble.user{background:var(--steel)!important;color:var(--platinum)!important;border:0!important;box-shadow:none!important}
+.composer-row{background:var(--panel)!important;border:1px solid var(--steel-hi)!important;border-radius:14px!important;box-shadow:none!important}
+.composer-row:focus-within{border-color:var(--bronze)!important}
+.send-btn{background:var(--bronze)!important;color:var(--bronze-ink)!important}
+.quick-row{grid-template-columns:1fr!important;flex-direction:column!important;gap:8px!important}
+.prompt-extras{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#app#app .quick-chip{width:100%;min-height:0!important;padding:11px 13px!important;text-align:left;font-size:13px!important;color:var(--platinum)!important;background:transparent!important;border:1px solid var(--steel)!important;border-radius:12px!important;box-shadow:none!important}
+#app#app .quick-chip:hover{border-color:var(--bronze)!important}
+@media(max-width:760px){
+#app#app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(0,1fr) auto!important}
+#app#app>#stage3dWrap{grid-column:1!important;margin-bottom:8px!important}
+#app#app>.quick-row-wrap{grid-column:1!important;grid-row:3!important;margin-bottom:8px}
+#app#app>.chat-wrap{grid-row:4!important}
+#app#app>.composer{grid-row:5!important}
+#app#app .stage{height:96px!important}
+.quick-row,.prompt-extras{display:flex;flex-direction:row!important;overflow-x:auto}
+.prompt-extras{margin-top:6px}
+#app#app .quick-chip{width:auto;flex:0 0 auto;max-width:75vw}
+}`;
   const VARS = ['bg','panel','panel-solid','steel','steel-hi','platinum','slate','slate-dim','bronze','bronze-bright','bronze-dim','bronze-ink','gold','gold-bright','win','loss'];
   function blend(target) {
     try {
