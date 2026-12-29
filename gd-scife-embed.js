@@ -79,7 +79,9 @@ html:root:root #chatLog#chatLog .bubble:not(.user){align-self:flex-start!importa
 #app#app>.topbar .back{font-size:0!important;text-decoration:none;flex:none}
 #app#app>.topbar .back>*{display:none!important}
 #app#app>.topbar .back::before{content:none!important}
-#app#app>.topbar .back::after{content:"←";font-size:20px;color:var(--platinum)}`;
+#app#app>.topbar .back::after{content:"←";font-size:20px;color:var(--platinum)}
+#app#app>.topbar .back{width:64px!important;height:44px!important;border:0!important;border-radius:12px!important}
+#app#app>.topbar .back::after{content:""!important;width:60px;height:38px;background:url(/gd-logo-mark.png) center/contain no-repeat}`;
   const VARS = ['bg','panel','panel-solid','steel','steel-hi','platinum','slate','slate-dim','bronze','bronze-bright','bronze-dim','bronze-ink','gold','gold-bright','win','loss'];
   function blend(target) {
     try {
