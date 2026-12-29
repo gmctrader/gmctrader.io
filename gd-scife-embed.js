@@ -41,12 +41,53 @@ html:root:root #chatLog#chatLog>.bubble.assistant:first-child{font-size:21px!imp
 #app#app .quick-chip{width:auto!important;border:1px solid var(--steel-hi)!important}
 #app#app>.composer{grid-column:1;grid-row:6;padding:0 12px 12px!important}
 }`;
+  const POLISH = `
+:root{--sf-orb:linear-gradient(145deg,#f3ad80 0%,#9fc3ee 62%,#5f86b8 100%)}
+#app#app:not([style*="display: none"]){grid-template-columns:300px minmax(0,1fr)!important}
+#app#app>.topbar .title{font-size:22px!important;letter-spacing:-.02em}
+.topbar .back,.topbar .icon-btn{display:inline-flex!important;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%!important;border:1px solid var(--steel-hi)!important;background:transparent!important}
+.topbar .back:hover,.topbar .icon-btn:hover{background:var(--steel)!important}
+.topbar-icons{display:flex;gap:10px}
+#app#app>#stage3dWrap,#app#app>.quick-row-wrap{background:rgba(255,255,255,.022)!important}
+#app#app>.chat-wrap{background:radial-gradient(60% 45% at 50% 0,rgba(159,195,238,.07),transparent)!important}
+#app#app .quick-chip{padding:12px 14px!important;line-height:1.35}
+#app#app .prompt-card-copy{display:flex!important;flex-direction:column;gap:3px}
+#app#app .prompt-card-copy>:not(strong){display:block!important;font-size:12px!important;font-weight:400!important;color:var(--slate)!important;white-space:normal}
+#app#app .prompt-extras>button:first-of-type{margin-top:18px!important}
+.chat{scrollbar-width:thin}
+html:root:root #chatLog#chatLog .bubble.assistant{position:relative;padding:1px 0 1px 40px!important}
+html:root:root #chatLog#chatLog .bubble.assistant::before{content:""!important;display:block!important;position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--sf-orb)}
+html:root:root #chatLog#chatLog .bubble.user{max-width:75%!important;padding:11px 16px!important;border-radius:18px 18px 5px 18px!important}
+#chatLog#chatLog.sf-fresh{justify-content:center!important}
+html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child{align-self:center!important;text-align:center;max-width:32em!important;padding:0!important;font-size:22px!important;line-height:1.5!important}
+html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child::before{position:static;width:84px;height:84px;margin:0 auto 28px;box-shadow:0 0 60px rgba(159,195,238,.35);animation:sfBreathe 5s ease-in-out infinite}
+@keyframes sfBreathe{50%{transform:scale(1.06);box-shadow:0 0 90px rgba(243,173,128,.38)}}
+#app#app .composer-row{padding:9px!important;border-radius:20px!important;background:rgba(255,255,255,.045)!important;box-shadow:0 14px 40px rgba(0,0,0,.35)!important}
+#app#app .composer-row:focus-within{border-color:#9fc3ee!important;box-shadow:0 0 0 3px rgba(159,195,238,.16),0 14px 40px rgba(0,0,0,.35)!important}
+#app#app .send-btn{background:var(--sf-orb)!important;color:#0f1210!important;border-radius:14px!important}
+#app#app .send-btn:disabled{background:var(--steel)!important;color:var(--slate)!important}
+@media(max-width:760px){
+#app#app:not([style*="display: none"]){grid-template-columns:minmax(0,1fr)!important}
+#app#app>#stage3dWrap,#app#app>.quick-row-wrap{background:transparent!important}
+#app#app .prompt-card-copy>:not(strong){display:none!important}
+#app#app .prompt-extras>button:first-of-type{margin-top:0!important}
+html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child{font-size:18px!important}
+html:root:root #chatLog#chatLog.sf-fresh>.bubble.assistant:first-child::before{width:60px;height:60px;margin-bottom:18px}
+}
+@media(prefers-reduced-motion:reduce){html:root:root #chatLog#chatLog .bubble::before{animation:none!important}}`;
   const VARS = ['bg','panel','panel-solid','steel','steel-hi','platinum','slate','slate-dim','bronze','bronze-bright','bronze-dim','bronze-ink','gold','gold-bright','win','loss'];
   function blend(target) {
     try {
       const doc = target.contentDocument, root = doc.documentElement;
       const style = doc.createElement('style');
-      style.textContent = INNER;
+      style.textContent = INNER + POLISH;
+      // Welcome layout until the first message is sent.
+      const log = doc.getElementById('chatLog');
+      if (log) {
+        const mark = () => log.classList.toggle('sf-fresh', !log.querySelector('.bubble.user'));
+        mark();
+        new MutationObserver(mark).observe(log, { childList: true, subtree: true });
+      }
       doc.body.appendChild(style);
       doc.querySelector('#app .topbar .back')?.addEventListener('click', e => {
         e.preventDefault(); e.stopImmediatePropagation();
