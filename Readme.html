@@ -25,11 +25,58 @@ body h1,body h1 *,body h2,body h2 *,body h3,body h3 *,[data-gd-title],[data-gd-t
 </style>
 <script>
 (() => {
-  let lastNode, lastVal, queued;
+  const MS = 1800, STEP = 90, H = 1.15; // roll time (ms), gap between digits (ms), line height
+  const EASE = 'cubic-bezier(.22,1,.36,1)'; // quick start, soft landing
+  let node, val, seen = false, queued;
   const find = re => [...document.body.querySelectorAll('*')].find(e =>
     [...e.childNodes].some(n => n.nodeType === 3 && re.test(n.textContent.trim())));
   const money = /^\(?[+\-\u2212]?\s*[$\u20ac\u00a3R]?\s?[+\-\u2212]?\d[\d,.\s]*[kKmM]?\)?$/;
   const size = e => parseFloat(getComputedStyle(e).fontSize);
+
+  // Rolls each digit up (profit) or down (loss), then shows the page's own text again
+  function roll(el, up) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let root = el.shadowRoot;
+    try { root = root || el.attachShadow({ mode: 'open' }); }
+    catch (e) {
+      el.animate([{ transform: `translateY(${up ? 60 : -60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: MS, easing: EASE });
+      return;
+    }
+    const at = n => `translateY(-${n * H}em)`;
+    const strips = [];
+    root.replaceChildren(...[...el.textContent.trim()].map(ch => {
+      const cell = document.createElement('span');
+      cell.style.cssText = `display:inline-block;height:${H}em;line-height:${H}em;vertical-align:top;white-space:pre;overflow:hidden`;
+      if (!/\d/.test(ch)) { cell.textContent = ch; return cell; }
+      const strip = document.createElement('span');
+      strip.style.display = 'block';
+      for (let n = 0; n < 20; n++) {
+        const d = document.createElement('span');
+        d.style.cssText = `display:block;height:${H}em`;
+        d.textContent = n % 10;
+        strip.append(d);
+      }
+      const end = up ? 10 + +ch : +ch;
+      strip.style.transform = at(end);
+      strips.push([strip, end]);
+      cell.append(strip);
+      return cell;
+    }));
+    strips.forEach(([strip, end], i) => strip.animate(
+      [{ transform: at(up ? 0 : 19) }, { transform: at(end) }],
+      { duration: MS, delay: i * STEP, easing: EASE, fill: 'backwards' }));
+    clearTimeout(el.gdTimer);
+    el.gdTimer = setTimeout(() => root.replaceChildren(document.createElement('slot')),
+      MS + strips.length * STEP + 50);
+  }
+
+  // Replays every time the number scrolls back into view (and on page load)
+  const io = new IntersectionObserver(entries => {
+    const e = entries[entries.length - 1];
+    if (!e.isIntersecting) seen = false;
+    else if (!seen && e.intersectionRatio >= 0.6) { seen = true; roll(e.target, val >= 0); }
+  }, { threshold: [0, 0.6] });
 
   function run() {
     const label = find(/^net (profit|loss|p&l|pnl)/i), edge = find(/^your edge/i);
@@ -62,18 +109,11 @@ body h1,body h1 *,body h2,body h2 *,body h3,body h3 *,[data-gd-title],[data-gd-t
     if (!num) return;
     const text = num.textContent.trim();
     const scale = /k\)?$/i.test(text) ? 1e3 : /m\)?$/i.test(text) ? 1e6 : 1;
-    const val = (/[-\u2212(]/.test(text) ? -1 : 1) * parseFloat(text.replace(/[^\d.]/g, '')) * scale;
+    const next = (/[-\u2212(]/.test(text) ? -1 : 1) * parseFloat(text.replace(/[^\d.]/g, '')) * scale;
     num.dataset.gdNum = '';
-    if (val) num.dataset.dir = val > 0 ? 'up' : 'down'; else delete num.dataset.dir;
-    if (num === lastNode && val === lastVal) return;
-
-    // Rises when PnL goes up, drops in when it goes down
-    const up = lastVal === undefined || val === lastVal ? val >= 0 : val > lastVal;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      num.animate([{ transform: `translateY(${up ? 60 : -60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
-        { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    }
-    lastNode = num; lastVal = val;
+    if (next) num.dataset.dir = next > 0 ? 'up' : 'down'; else delete num.dataset.dir;
+    if (num !== node) { node = num; val = next; seen = false; io.disconnect(); io.observe(num); }
+    else if (next !== val) { const up = next > val; val = next; if (seen) roll(num, up); }
   }
 
   const queue = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; run(); }); };
