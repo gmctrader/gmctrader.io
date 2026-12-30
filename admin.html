@@ -674,8 +674,8 @@ body h1,body h1 *,body h2,body h2 *,body h3,body h3 *,[data-gd-title],[data-gd-t
   const MS = 1800, STEP = 90, H = 1.15; // roll time (ms), gap between digits (ms), line height
   const EASE = 'cubic-bezier(.22,1,.36,1)'; // quick start, soft landing
   let node, val, seen = false, queued;
-  const find = re => [...document.body.querySelectorAll('*')].find(e =>
-    [...e.childNodes].some(n => n.nodeType === 3 && re.test(n.textContent.trim())));
+  const findAll = re => [...document.body.querySelectorAll('*')].filter(e =>
+    [...e.childNodes].some(n => n.nodeType === 3 && re.test(n.textContent.trim())) && e.getClientRects().length);
   const money = /^\(?[+\-\u2212]?\s*[$\u20ac\u00a3R]?\s?[+\-\u2212]?\d[\d,.\s]*[kKmM]?\)?$/;
   const size = e => parseFloat(getComputedStyle(e).fontSize);
 
@@ -725,11 +725,16 @@ body h1,body h1 *,body h2,body h2 *,body h3,body h3 *,[data-gd-title],[data-gd-t
   }, { threshold: [0, 0.6] });
 
   function run() {
-    const label = find(/^net (profit|loss|p&l|pnl)/i), edge = find(/^your edge/i);
-    if (!label || !edge) return;
-    let card = label.parentElement;
-    while (card && !card.contains(edge)) card = card.parentElement;
-    if (!card || card === document.body) return;
+    // Top card = smallest visible box holding both headings, never one with the equity curve in it
+    let card, label, edge;
+    const edges = findAll(/^your edge/i);
+    findAll(/^net (profit|loss|p&l|pnl)/i).forEach(l => edges.forEach(e => {
+      let c = l.parentElement;
+      while (c && !c.contains(e)) c = c.parentElement;
+      if (c && c !== document.body && !/equity curve/i.test(c.textContent) &&
+        (!card || c.textContent.length < card.textContent.length)) [card, label, edge] = [c, l, e];
+    }));
+    if (!card) return;
     const childOf = el => { while (el.parentElement !== card) el = el.parentElement; return el; };
     const box = childOf(edge);
     card.dataset.gd = 'card';
@@ -737,12 +742,14 @@ body h1,body h1 *,body h2,body h2 *,body h3,body h3 *,[data-gd-title],[data-gd-t
     box.dataset.gd = 'edge';
     edge.dataset.gdTitle = '';
 
-    // Hide the wide graph in the top card only (never the equity curve)
+    // Hide only a wide graph that starts ABOVE the Net profit label, so nothing lower is touched
     let scope = card;
-    for (let i = 0; i < 2 && scope.parentElement && scope.parentElement !== document.body &&
+    for (let i = 0; i < 2 && scope.parentElement !== document.body &&
       !/equity curve/i.test(scope.parentElement.textContent); i++) scope = scope.parentElement;
+    const top = label.getBoundingClientRect().top;
     scope.querySelectorAll('svg,canvas').forEach(g => {
-      if (getComputedStyle(g).position === 'fixed' || g.getBoundingClientRect().width < card.clientWidth * 0.5) return;
+      const r = g.getBoundingClientRect();
+      if (getComputedStyle(g).position === 'fixed' || r.width < card.clientWidth * 0.5 || r.top >= top) return;
       let t = g;
       while (t.parentElement !== scope && t.parentElement !== card &&
         t.parentElement.children.length === 1 && !t.parentElement.textContent.trim()) t = t.parentElement;
