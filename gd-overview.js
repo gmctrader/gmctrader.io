@@ -1,15 +1,15 @@
 (() => {
 const view = document.getElementById('view-dashboard'); if (!view) return;
 const el = document.createElement('div'); el.id = 'gdo';
-el.innerHTML = `<header class="w"><div><h3 data-k="hi">Overview</h3><p data-k="date"></p></div></header>
-<section class="c hero w"><svg class="ridge" viewBox="0 0 1000 90" preserveAspectRatio="none" role="img" aria-label="Skyline of your equity against its best high"><polygon fill="#8a5a49"/><polygon fill="#14202e"/></svg>
+el.innerHTML = `<header class="w card"><div><h3 data-k="hi">Overview</h3><p data-k="date"></p></div></header>
+<section class="card tilt peak w"><svg class="ridge" viewBox="0 0 1000 90" preserveAspectRatio="none" role="img" aria-label="Skyline of your equity against its best high"><polygon fill="#8a5a49"/><polygon fill="#14202e"/></svg>
 <div class="hb"><div><small>Net profit, all time</small><div class="net" data-k="net"></div><small data-k="per"></small></div>
 <div><h3 data-k="edge"></h3><p data-k="need"></p><div class="bar"><i></i><b></b></div><div class="row"><small>0%</small><small data-k="be"></small><small>100%</small></div></div></div></section>
-<section class="c"><div class="row"><h3>Equity curve</h3><div>${['30','90','All'].map(r=>`<button class="g" data-r="${r}" aria-pressed="${r==='All'}">${r==='All'?r:r+'D'}</button>`).join(' ')}</div></div>
+<section class="card tilt"><div class="row"><h3>Equity curve</h3><div>${['30','90','All'].map(r=>`<button class="g" data-r="${r}" aria-pressed="${r==='All'}">${r==='All'?r:r+'D'}</button>`).join(' ')}</div></div>
 <svg class="eq" viewBox="0 0 1000 200" preserveAspectRatio="none"><path fill="none" stroke="#7fe3c0" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><small data-k="tip"></small>
 <div class="row st">${[['pf','Profit factor'],['aw','Average win'],['al','Average loss'],['wl','Wins and losses']].map(a=>`<div><small>${a[1]}</small><strong data-k="${a[0]}"></strong></div>`).join('')}</div></section>
-<div class="side"><section class="c coach"><h3>SciFe coach</h3><p data-k="coach" aria-live="polite"></p><button class="g" data-q="setup">Which setup earns the most?</button><button class="g" data-q="lose">When do I lose the most?</button><button class="g" data-q="chat">Open SciFe</button></section>
-<section class="c"><h3>Before your next trade</h3><p data-k="disc"></p><label><input type="checkbox">Risk per trade is set</label><label><input type="checkbox">Setup is in my playbook</label><label><input type="checkbox" disabled data-k="lim">Daily loss limit not reached</label><p data-k="go" aria-live="polite"></p></section></div>`;
+<div class="side"><section class="card tilt coach"><h3>SciFe coach</h3><p data-k="coach" aria-live="polite"></p><button class="g" data-q="setup">Which setup earns the most?</button><button class="g" data-q="lose">When do I lose the most?</button><button class="g" data-q="chat">Open SciFe</button></section>
+<section class="card tilt"><h3>Before your next trade</h3><p data-k="disc"></p><label><input type="checkbox">Risk per trade is set</label><label><input type="checkbox">Setup is in my playbook</label><label><input type="checkbox" disabled data-k="lim">Daily loss limit not reached</label><p data-k="go" aria-live="polite"></p></section></div>`;
 view.prepend(el);
 const actions = view.querySelector('.overview-topbar-actions'); if (actions) el.querySelector('header').append(actions);
 const $ = k => el.querySelector(`[data-k="${k}"]`), set = (k,v) => $(k).textContent = v;
