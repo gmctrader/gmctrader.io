@@ -1,0 +1,23 @@
+#gdo{background:#0b111b;color:#e8eef6;border-radius:22px;padding:22px;margin-bottom:18px;display:grid;gap:14px;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+#gdo .w{grid-column:1/-1}#gdo .c{background:#14202e;border-radius:16px;padding:18px;min-width:0}
+#gdo header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;position:relative;z-index:5}
+#gdo h3{margin:0 0 8px;font-size:16px;color:#fff}#gdo header h3{font-size:24px;margin:0}
+#gdo p,#gdo small{color:#9fb0c3;margin:0;font-size:13px;line-height:1.5}
+#gdo header .btn-primary{background:#f0a878!important;color:#111a26!important}
+#gdo .hero{padding:0;overflow:hidden}#gdo .ridge{display:block;width:100%;height:90px;background:#30435f}
+#gdo .hb{display:grid;grid-template-columns:auto 1fr;gap:34px;padding:18px}
+#gdo .net{font-size:clamp(36px,5vw,56px);font-weight:700;line-height:1.1;color:#7fe3c0;font-variant-numeric:tabular-nums}
+#gdo .neg{color:#ff8f8f}
+#gdo .bar{position:relative;height:10px;border-radius:9px;background:#070b12;margin:16px 0 6px}
+#gdo .bar i{display:block;height:100%;border-radius:9px;background:#7fe3c0}
+#gdo .bar b{position:absolute;top:-6px;height:22px;width:2px;background:#f0a878}
+#gdo .row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#gdo button.g{background:#1b2a3c;color:#e8eef6;border:1px solid #2c3f57;border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px}
+#gdo button.g[aria-pressed=true]{background:#2c4566}#gdo :focus-visible{outline:2px solid #9cc8ff}
+#gdo .eq{width:100%;height:190px;margin:10px 0;touch-action:pan-y}
+#gdo .st{justify-content:flex-start;gap:30px}#gdo .st strong{display:block;font-size:20px}
+#gdo .coach{border:1px solid #3b5c82}#gdo .coach button{width:100%;margin-top:8px}
+#gdo label{display:flex;gap:10px;margin-top:10px;font-size:13px;cursor:pointer}
+#gdo .side{display:grid;gap:14px;align-content:start}
+#view-dashboard>.topbar-row,#momentumBanner,#heroStatsRow,#aiCoachCard,#dashboardEquityCard,body:has(#view-dashboard.active) #journalDateline{display:none!important}
+@media(max-width:860px){#gdo{grid-template-columns:1fr;padding:12px}#gdo .hb{grid-template-columns:1fr;gap:14px}}
