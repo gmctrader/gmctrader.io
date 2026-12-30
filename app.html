@@ -9446,6 +9446,44 @@ function renderMomentumBanner(){
 }
 
 /* ============ HERO STATS ROW (verdict-at-a-glance: Net P/L, Win Rate, Profit Factor, Avg Win/Loss) ============ */
+/* Net P/L rolls into place: a profit counts up and rises from below, a loss
+   counts down and drops from above. Replays when the total changes or the
+   card comes back into view. */
+function rollPnl(el, value){
+  const final = (value>=0?'+':'-')+curSym()+Math.abs(value).toFixed(0);
+  if(el.dataset.final === final) return;
+  cancelAnimationFrame(el._pnlRaf);
+  el.dataset.final = final;
+  el.textContent = final;
+  el._pnlValue = value;
+  if(!('IntersectionObserver' in window)) return;
+  if(!el._pnlObserver){
+    el._pnlObserver = new IntersectionObserver(entries=>{
+      el._pnlSeen = entries[entries.length-1].isIntersecting;
+      if(el._pnlSeen) playPnl(el);
+      else { cancelAnimationFrame(el._pnlRaf); el.textContent = el.dataset.final; }
+    });
+    el._pnlObserver.observe(el);
+  } else if(el._pnlSeen) playPnl(el);
+}
+function playPnl(el){
+  const value = el._pnlValue;
+  cancelAnimationFrame(el._pnlRaf);
+  if(!value || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent = el.dataset.final; return; }
+  const sign = value>0 ? '+' : '-';
+  el.animate(
+    [{transform:`translateY(${value>0?22:-22}px)`, opacity:0}, {transform:'translateY(0)', opacity:1}],
+    {duration:1000, easing:'cubic-bezier(.2,.8,.2,1)'}
+  );
+  const start = performance.now();
+  const step = now=>{
+    const p = Math.min(1, Math.max(0, (now-start)/1300));
+    el.textContent = p<1 ? sign+curSym()+(Math.abs(value)*(1-Math.pow(1-p,3))).toFixed(0) : el.dataset.final;
+    if(p<1) el._pnlRaf = requestAnimationFrame(step);
+  };
+  step(start);
+}
+
 function renderHeroStats(){
   const row = document.getElementById('heroStatsRow');
   if(!row) return;
@@ -9462,7 +9500,7 @@ function renderHeroStats(){
 
   const netEl = document.getElementById('hero_netPnl');
   netEl.className = 'hero-stat' + (netPnl>0?' pos':(netPnl<0?' neg':''));
-  netEl.querySelector('.hero-value').textContent = (netPnl>=0?'+':'-')+curSym()+Math.abs(netPnl).toFixed(0);
+  rollPnl(netEl.querySelector('.hero-value'), netPnl);
   netEl.querySelector('.hero-sub').textContent = `${trades.length} trade${trades.length!==1?'s':''} logged`;
 
   const wrEl = document.getElementById('hero_winRate');
@@ -15135,7 +15173,7 @@ applyGdTheme();
 
   /* ---- soft pop whenever a key readout's value actually changes, so
      numbers feel alive instead of silently flipping ---- */
-  const POP_SELECTORS = ['#scoreNum','#streakNum','#hero_netPnl .hero-value','#hero_winRate .hero-value',
+  const POP_SELECTORS = ['#scoreNum','#streakNum','#hero_winRate .hero-value',
     '#hero_profitFactor .hero-value','#hero_avgWinLoss .hero-value','#statTodayPnl b'];
   const popTargets = POP_SELECTORS.map(s=>document.querySelector(s)).filter(Boolean);
   const lastText = new WeakMap();
@@ -15601,7 +15639,7 @@ html[data-theme]:not([data-theme="light"]) .identity-trait{background:rgba(240,2
         disciplineScore: txt('scoreNum'),
         scoreTier: txt('scoreTier'),
         todayPnl: (function(){ var el=document.getElementById('statTodayPnl'); var b = el && el.querySelector('b'); return b ? b.textContent.trim() : null; })(),
-        netPnl: (document.querySelector('#hero_netPnl .hero-value')||{}).textContent || null,
+        netPnl: ((document.querySelector('#hero_netPnl .hero-value')||{}).dataset||{}).final || null,
         winRate: (document.querySelector('#hero_winRate .hero-value')||{}).textContent || null,
         purpose: txt('whyPreview'),
         monkCode: txt('monkPreview')
