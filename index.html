@@ -641,6 +641,84 @@ html .member-welcome-core img,html .boot-emblem-plate img,html .brand-dot img,ht
 html .side-brand .mark img{border-radius:0!important;transform:scale(1.25)}
 html #bootSplash .boot-kicker::before{border:0!important;box-shadow:none!important;background-color:transparent!important}
 </style>
+
+<!-- gd-update:start -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira:wght@500;600;700&display=swap">
+<style>
+body,body :where(*:not(i):not([class*="icon"]):not([class*="fa-"]):not([class*="material"])){font-family:"Figtree",system-ui,sans-serif!important}
+body h1,body h1 *,body h2,body h2 *,body h3,body h3 *,[data-gd-title],[data-gd-title] *,[data-gd-num],[data-gd-num] *{font-family:"Saira",system-ui,sans-serif!important}
+[data-gd="graph"]{display:none!important}
+[data-gd="card"]{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:28px!important}
+[data-gd="pnl"],[data-gd="edge"]{width:100%!important;max-width:none!important;margin-inline:0!important;text-align:center!important}
+[data-gd="pnl"]{order:-1;display:flex!important;flex-direction:column!important;align-items:center!important}
+[data-gd-num]{display:inline-block!important;font-size:clamp(3rem,9vw,6rem)!important;line-height:1.15!important;font-variant-numeric:tabular-nums}
+[data-gd-num][data-dir="up"]{color:#7ff0c0!important}
+[data-gd-num][data-dir="down"]{color:#ff7a7a!important}
+[data-gd-num][data-dir]::after{display:inline-block;font-size:.35em;margin-left:.4em;vertical-align:middle;animation:gd-nudge 1s ease-in-out 3}
+[data-gd-num][data-dir="up"]::after{content:"\25B2";--gd-y:-8px}
+[data-gd-num][data-dir="down"]::after{content:"\25BC";--gd-y:8px}
+@keyframes gd-nudge{50%{transform:translateY(var(--gd-y))}}
+@media (prefers-reduced-motion:reduce){[data-gd-num]::after{animation:none!important}}
+</style>
+<script>
+(() => {
+  let lastNode, lastVal, queued;
+  const find = re => [...document.body.querySelectorAll('*')].find(e =>
+    [...e.childNodes].some(n => n.nodeType === 3 && re.test(n.textContent.trim())));
+  const money = /^\(?[+\-\u2212]?\s*[$\u20ac\u00a3R]?\s?[+\-\u2212]?\d[\d,.\s]*[kKmM]?\)?$/;
+  const size = e => parseFloat(getComputedStyle(e).fontSize);
+
+  function run() {
+    const label = find(/^net (profit|loss|p&l|pnl)/i), edge = find(/^your edge/i);
+    if (!label || !edge) return;
+    let card = label.parentElement;
+    while (card && !card.contains(edge)) card = card.parentElement;
+    if (!card || card === document.body) return;
+    const childOf = el => { while (el.parentElement !== card) el = el.parentElement; return el; };
+    const box = childOf(edge);
+    card.dataset.gd = 'card';
+    childOf(label).dataset.gd = 'pnl';
+    box.dataset.gd = 'edge';
+    edge.dataset.gdTitle = '';
+
+    // Hide the wide graph in the top card only (never the equity curve)
+    let scope = card;
+    for (let i = 0; i < 2 && scope.parentElement && scope.parentElement !== document.body &&
+      !/equity curve/i.test(scope.parentElement.textContent); i++) scope = scope.parentElement;
+    scope.querySelectorAll('svg,canvas').forEach(g => {
+      if (getComputedStyle(g).position === 'fixed' || g.getBoundingClientRect().width < card.clientWidth * 0.5) return;
+      let t = g;
+      while (t.parentElement !== scope && t.parentElement !== card &&
+        t.parentElement.children.length === 1 && !t.parentElement.textContent.trim()) t = t.parentElement;
+      t.dataset.gd = 'graph';
+    });
+
+    const num = [...card.querySelectorAll('*')]
+      .filter(e => !box.contains(e) && money.test(e.textContent.trim()))
+      .sort((a, b) => size(b) - size(a))[0];
+    if (!num) return;
+    const text = num.textContent.trim();
+    const scale = /k\)?$/i.test(text) ? 1e3 : /m\)?$/i.test(text) ? 1e6 : 1;
+    const val = (/[-\u2212(]/.test(text) ? -1 : 1) * parseFloat(text.replace(/[^\d.]/g, '')) * scale;
+    num.dataset.gdNum = '';
+    if (val) num.dataset.dir = val > 0 ? 'up' : 'down'; else delete num.dataset.dir;
+    if (num === lastNode && val === lastVal) return;
+
+    // Rises when PnL goes up, drops in when it goes down
+    const up = lastVal === undefined || val === lastVal ? val >= 0 : val > lastVal;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      num.animate([{ transform: `translateY(${up ? 60 : -60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    lastNode = num; lastVal = val;
+  }
+
+  const queue = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; run(); }); };
+  new MutationObserver(queue).observe(document.body, { subtree: true, childList: true, characterData: true });
+  queue();
+})();
+</script>
+<!-- gd-update:end -->
 </body>
 </html>
 
